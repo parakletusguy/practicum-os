@@ -13,8 +13,8 @@ import { siteUrl } from "@/lib/site-url";
 export const metadata = { alternates: { canonical: "/" } };
 
 const workflow = [
-  { title: "Set up the practicum", body: "Create a cycle, review student registrations, and prepare the cohort.", icon: CalendarDays, color: "bg-navy-900 text-white" },
-  { title: "Match students to agencies", body: "Review host agencies and coordinate suitable placements.", icon: MapPin, color: "bg-brand-700 text-white" },
+  { title: "Set up the practicum", body: "Set dates and required hours. Review registrations and build the student roster.", icon: CalendarDays, color: "bg-navy-900 text-white" },
+  { title: "Match students to agencies", body: "Check which agencies have space and assign students to placements.", icon: MapPin, color: "bg-brand-700 text-white" },
   { title: "Log and review fieldwork", body: "Students record fieldwork and supervisors review entries and give feedback.", icon: BookOpenCheck, color: "bg-gold text-navy-900" },
   { title: "Assess and record outcomes", body: "Complete evaluations, record results, and issue practicum transcripts.", icon: ClipboardCheck, color: "bg-brand-200 text-navy-900" },
 ];
@@ -44,7 +44,7 @@ export default function HomePage() {
               Connect.<br />Coordinate.<br /><em className="font-normal text-brand-700">Complete.</em>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-slate-600 sm:text-lg">
-              Bring students, field supervisors, and institutions together to manage placements, document fieldwork, and record outcomes.
+              Place students with host agencies, review fieldwork, and record practicum results.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/auth/login" className={actionStyle("primary", "min-h-12")}>
@@ -59,9 +59,8 @@ export default function HomePage() {
               <Image src="/brand/students-reviewing.webp" alt="Two university students look at a phone together" fill fetchPriority="high" loading="eager" sizes="(min-width: 1024px) 46vw, 92vw" className="object-cover object-[center_44%]" />
             </div>
             <figcaption className="flex items-center justify-between gap-3 px-2 pb-2 pt-4 text-sm text-paper sm:px-3">
-              <span>Students, supervisors, and institutions</span>
-              <a href="#how-it-works" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 font-semibold text-gold hover:underline">
-                Workflow <ArrowRight aria-hidden="true" className="size-4" />
+              <a href="#how-it-works" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-gold hover:underline">
+                See how it works <ArrowRight aria-hidden="true" className="size-4" />
               </a>
             </figcaption>
           </figure>
@@ -86,8 +85,8 @@ export default function HomePage() {
 
         <section id="workspaces" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-300 pb-5">
-            <h2 className="font-display text-4xl leading-none text-navy-900 sm:text-6xl">Your <em className="font-normal text-brand-700">workspace</em></h2>
-            <Link href="/auth/login" className={actionStyle("secondary")}>Find your workspace <ArrowRight aria-hidden="true" className="size-4" /></Link>
+            <h2 className="font-display text-4xl leading-none text-navy-900 sm:text-6xl">Who uses <em className="font-normal text-brand-700">PracticumOS?</em></h2>
+            <Link href="/auth/login" className={actionStyle("secondary")}>Sign in <ArrowRight aria-hidden="true" className="size-4" /></Link>
           </div>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
             {roles.map(({ title, body, icon: Icon, color, photo }) => (

@@ -2,6 +2,7 @@ import { requirePortalAccess } from "@/lib/portal-access";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
+import { actionStyle } from "@/components/ui/action-styles";
 import { 
   Calendar, 
   Plus, 
@@ -65,21 +66,23 @@ export default async function CyclesPage(props: CyclesPageProps) {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            <span>Practicum Management</span>
-            <span>•</span>
-            <span className="text-emerald-600">Phase 1: Setup</span>
-          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Practicum Cycles
+            Practicum cycles
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Configure 1-month, 3-month, 6-month, semester, hours-based or custom field practice cycles.
+            Set the dates and required hours for each practicum.
           </p>
         </div>
 
         <CycleModalClient tenantSlug={tenantSlug} programmes={programmes} />
       </div>
+
+      {cycles.length === 0 && (
+        <section className="rounded-lg border border-slate-200 border-l-4 border-l-gold bg-white p-5">
+          <h2 className="font-display text-3xl text-navy-900">No practicum cycles yet</h2>
+          <p className="mt-1 text-sm text-slate-600">Use New practicum cycle once your department confirms the academic session, dates, and hours.</p>
+        </section>
+      )}
 
       {/* Cycle Cards List */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -149,27 +152,27 @@ export default async function CyclesPage(props: CyclesPageProps) {
                 <div className="mt-4 p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2 text-xs text-slate-600">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span className="text-[11px]">
-                    ScopeGuard rules active for clinical risk governance.
+                    This cycle has fieldwork safety rules.
                   </span>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
                 <Link
                   href={`/${tenantSlug}/admin/cohort?cycleId=${cycle.id}`}
-                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
+                  className={actionStyle("secondary")}
                 >
-                  Manage Cohort ({cycle._count.students}) <ArrowRight className="w-3.5 h-3.5" />
+                  View student roster ({cycle._count.students}) <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
                 <Link
                   href={`/${tenantSlug}/admin/matching?cycleId=${cycle.id}`}
-                  className="text-xs font-medium text-slate-500 hover:text-slate-800"
+                  className={actionStyle("secondary")}
                 >
-                  Matching Desk
+                  Match students
                 </Link>
               </div>
               {nextStatus && <CycleStatusControl tenantSlug={tenantSlug} cycleId={cycle.id} nextStatus={nextStatus} />}
-              <Link href={`/${tenantSlug}/admin/cycles/${cycle.id}/grading`} className="mt-3 text-sm font-semibold text-emerald-800 underline">Grading settings</Link>
+              <Link href={`/${tenantSlug}/admin/cycles/${cycle.id}/grading`} className={actionStyle("secondary", "mt-3 self-start")}>Grading settings</Link>
             </div>
           );
         })}

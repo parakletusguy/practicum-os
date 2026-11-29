@@ -11,7 +11,9 @@ export function MembershipForm({ tenantSlug, membershipId, requestedEmail }: { t
     { success: false, message: "" },
   );
   return (
-    <form action={action} aria-busy={pending} className="space-y-3">
+    <form action={action} aria-busy={pending} className="space-y-3" onSubmit={(event) => {
+      if (membershipId && !window.confirm("Suspend this person’s access for this role?")) event.preventDefault();
+    }}>
       <input type="hidden" name="operation" value={membershipId ? "suspend" : "grant"} />
       {membershipId ? <input type="hidden" name="membershipId" value={membershipId} /> : (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -29,10 +31,10 @@ export function MembershipForm({ tenantSlug, membershipId, requestedEmail }: { t
           </label>
         </div>
       )}
-      <button type="submit" disabled={pending} className={actionStyle(membershipId ? "secondary" : "primary")}>
+      <button type="submit" disabled={pending} className={actionStyle(membershipId ? "danger" : "primary")}>
         {pending ? <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : membershipId
           ? <ShieldMinus aria-hidden="true" className="size-4" /> : <UserRoundPlus aria-hidden="true" className="size-4" />}
-        {pending ? "Saving…" : membershipId ? "Suspend" : "Grant access"}
+        {pending ? "Saving…" : membershipId ? "Suspend access" : "Grant access"}
       </button>
       {state.message && <p role={state.success ? "status" : "alert"} className={state.success ? "text-sm text-emerald-700" : "text-sm text-red-700"}>{state.message}</p>}
     </form>

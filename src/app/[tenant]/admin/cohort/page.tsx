@@ -71,17 +71,17 @@ export default async function CohortPage(props: CohortPageProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Student Cohort Roster
+            Student roster
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Review registrations and manage students enrolled in a practicum cycle.
+            View the students enrolled in each practicum cycle.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {hasStudentIntake && (
             <Link href={rsuStudentIntakePath} className={actionStyle()}>
-              <ClipboardCheck aria-hidden="true" className="size-4" /> Review Google Form responses
+              <ClipboardCheck aria-hidden="true" className="size-4" /> Review registrations
             </Link>
           )}
           {currentCycle && <CohortImportClient tenantSlug={tenantSlug} cycleId={currentCycle.id} cycleName={currentCycle.name} />}
@@ -91,12 +91,22 @@ export default async function CohortPage(props: CohortPageProps) {
       {/* Cycle Selector & Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Selected Cycle
-          </div>
-          <div className="text-base font-bold text-slate-900 mt-1 truncate">
-            {currentCycle?.name ?? "No cycle selected"}
-          </div>
+          {cycles.length > 1 ? (
+            <form action={rosterPath} className="space-y-2">
+              <label className="block text-sm font-medium">Practicum cycle
+                <select name="cycleId" defaultValue={currentCycle?.id ?? ""} required className={formControlStyle}>
+                  <option value="" disabled>Choose a cycle</option>
+                  {cycles.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                </select>
+              </label>
+              <button type="submit" className={actionStyle("secondary")}>Show roster</button>
+            </form>
+          ) : (
+            <>
+              <div className="text-sm font-medium text-slate-600">Practicum cycle</div>
+              <div className="mt-1 break-words font-semibold text-slate-900">{currentCycle?.name ?? "No cycle selected"}</div>
+            </>
+          )}
           {currentCycle && (
             <div className="mt-1 text-xs font-semibold text-emerald-700">
               {currentCycle.academicYear} · {currentCycle.requiredHours} hours
@@ -111,9 +121,6 @@ export default async function CohortPage(props: CohortPageProps) {
           <div className="text-2xl font-extrabold text-slate-900 mt-1">
             {students.length} Students
           </div>
-          <div className="text-xs text-slate-500 mt-1">
-            Roster validated for field education
-          </div>
         </div>
 
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
@@ -124,7 +131,7 @@ export default async function CohortPage(props: CohortPageProps) {
             {matchedCount} Matched
           </div>
           <div className="text-xs text-amber-600 font-medium mt-1">
-            {pendingCount} Pending Placement Allocation
+            {pendingCount} awaiting placement
           </div>
         </div>
       </div>

@@ -21,7 +21,7 @@ export default function RsuPilotPage() {
             <h1 className="mt-5 font-display text-6xl font-normal leading-[0.88] text-navy-900 sm:text-7xl">
               Social Work<br /><em className="font-normal text-brand-700">staff pilot</em>
             </h1>
-            <p className="mt-5 max-w-md text-base leading-7 text-slate-600">Use the email address registered with the practicum office. PracticumOS will send you a one-time sign-in code.</p>
+            <p className="mt-5 max-w-md text-base leading-7 text-slate-600">Sign in with the email address you gave the practicum office. We’ll email you a one-time code.</p>
             <Link href="/auth/login?institution=rsu" className={actionStyle("primary", "mt-6 min-h-12")}>
               Sign in to the RSU pilot <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
@@ -31,9 +31,9 @@ export default function RsuPilotPage() {
             <BookOpenCheck aria-hidden="true" className="mb-5 size-8 text-gold" />
             <h2 className="font-display text-4xl leading-none sm:text-5xl">What staff can do</h2>
             <ul className="mt-5 divide-y divide-white/20 text-sm leading-6 text-paper">
-              <li className="flex items-start gap-3 py-3.5"><KeyRound aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-emerald-300" /> Verify sign-in and open the RSU workspace</li>
+              <li className="flex items-start gap-3 py-3.5"><KeyRound aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-emerald-300" /> Open the RSU staff dashboard</li>
               <li className="flex items-start gap-3 py-3.5"><Users aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-emerald-300" /> Check staff access and assigned roles</li>
-              <li className="flex items-start gap-3 py-3.5"><ClipboardCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-emerald-300" /> Review submitted student registrations</li>
+              <li className="flex items-start gap-3 py-3.5"><ClipboardCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-emerald-300" /> Review student registrations</li>
             </ul>
           </aside>
         </section>

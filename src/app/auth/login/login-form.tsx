@@ -86,16 +86,16 @@ export function LoginForm({ destination, demoEnabled, initialMessage, communityS
             {rsuPilot && <p className="text-sm font-semibold text-emerald-800">Rivers State University · Social Work</p>}
             <h1 className="font-display text-5xl font-normal leading-[0.92] sm:text-6xl">{communitySignUp ? "Sign in to community services" : "Sign in to your practicum"}</h1>
             <p className="text-sm leading-6 text-slate-600">
-              {communitySignUp ? "Enter your email to receive a confirmation link." : awaitingCode
-                ? "Enter the one-time code sent to your email address."
-                : "Use the email address registered with your practicum office. We’ll email you a one-time sign-in code."}
+              {communitySignUp ? "Enter your email and we’ll send you a sign-in link." : awaitingCode
+                ? "Check your email, then enter the code below."
+                : "Use the email address you gave the practicum office. We’ll email you a one-time code."}
             </p>
           </div>
           {notice && <p role={notice.error ? "alert" : "status"} className={notice.error ? "rounded-lg bg-rose-50 p-3 text-sm text-rose-900" : "rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900"}>{notice.text}</p>}
 
           {!awaitingCode ? <form className="space-y-4" aria-busy={pending} onSubmit={(event) => { event.preventDefault(); requestCode(); }}>
             <label className="block text-sm font-medium">Email address
-              <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} className={formControlStyle} />
+              <input type="email" name="email" autoComplete="email" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} className={formControlStyle} />
             </label>
             <button type="submit" className={primary} disabled={pending}>
               {pending ? <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <Mail aria-hidden="true" className="size-4" />}
@@ -106,10 +106,10 @@ export function LoginForm({ destination, demoEnabled, initialMessage, communityS
             </button>}
           </form> : <form ref={codeForm} onSubmit={verifyCode} aria-busy={pending} className="space-y-4">
             <label className="block text-sm font-medium">Email address
-              <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} className={formControlStyle} />
+              <input type="email" name="email" autoComplete="email" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} className={formControlStyle} />
             </label>
             <label className="block text-sm font-medium">One-time code
-              <input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" required maxLength={10}
+              <input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" spellCheck={false} pattern="[0-9]{6,10}" required maxLength={10}
                 value={token} onChange={(event) => setToken(event.target.value.replace(/\D/g, ""))} className={formControlStyle} />
             </label>
             <button type="submit" className={primary} disabled={pending}>
@@ -118,10 +118,10 @@ export function LoginForm({ destination, demoEnabled, initialMessage, communityS
             </button>
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={pending} className={actionStyle("secondary", "grow")} onClick={() => { setAwaitingCode(false); setToken(""); setNotice(null); }}>
-                <ArrowLeft aria-hidden="true" className="size-4" /> Back to email
+                <ArrowLeft aria-hidden="true" className="size-4" /> Change email
               </button>
               <button type="button" disabled={pending || !email.trim()} className={actionStyle("secondary", "grow")} onClick={requestCode}>
-                <RotateCw aria-hidden="true" className="size-4" /> Request a new code
+                <RotateCw aria-hidden="true" className="size-4" /> Email a new code
               </button>
             </div>
           </form>}

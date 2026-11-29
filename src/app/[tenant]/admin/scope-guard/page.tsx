@@ -1,6 +1,6 @@
 import { requirePortalAccess } from "@/lib/portal-access";
 import { prisma } from "@/lib/db";
-import { ShieldAlert, ShieldCheck, AlertTriangle, Lock } from "lucide-react";
+import { ShieldCheck, AlertTriangle, Lock } from "lucide-react";
 
 export default async function AdminScopeGuardPage(
   props: {
@@ -46,15 +46,11 @@ export default async function AdminScopeGuardPage(
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-rose-700 uppercase tracking-wider mb-1">
-          <ShieldAlert className="w-4 h-4 text-rose-600" />
-          Clinical Governance & Safety Engine
-        </div>
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-          ScopeGuard™ Practice Boundary Rules
+          Fieldwork safety rules
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Configure clinical practice constraints and boundary enforcement policies to ensure trainee safety, ethical compliance, and safeguarding protocols.
+          Check which activities students can do and when they need direct supervision.
         </p>
       </div>
 
@@ -64,9 +60,9 @@ export default async function AdminScopeGuardPage(
           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">
             Active Boundary Engine
           </span>
-          <h3 className="text-xl font-bold">ScopeGuard Algorithmic Enforcement</h3>
+          <h3 className="text-xl font-bold">How entries are checked</h3>
           <p className="text-xs text-slate-300 mt-1 max-w-xl">
-            Whenever a student submits a practice event, ScopeGuard intercepts high-risk activities. Entries performed outside authorized supervision levels are automatically flagged for review.
+            PracticumOS flags entries for review when an activity falls outside the supervision allowed for that student.
           </p>
         </div>
 

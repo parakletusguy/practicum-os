@@ -50,7 +50,7 @@ export default async function StudentIntakePage({ params, searchParams }: {
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Review student registrations</h1>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Check each Google Form submission against university records before adding a student to a cycle.
+            Check each student’s details against RSU records before adding them to the roster.
           </p>
         </div>
         <Link className={actionStyle("secondary")} href="/rsu/admin/cohort">
@@ -63,11 +63,11 @@ export default async function StudentIntakePage({ params, searchParams }: {
           <div className="flex items-start gap-3">
             <CalendarDays aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-emerald-700" />
             <div>
-              <p className="font-semibold text-slate-900">A practicum cycle is needed for enrollment</p>
-              <p className="mt-1 text-slate-600">You can review registrations now and enroll students once a cycle is set up.</p>
+              <p className="font-semibold text-slate-900">Set up a cycle to add students to the roster</p>
+              <p className="mt-1 text-slate-600">You can still review registrations while RSU confirms the practicum dates and hours.</p>
             </div>
           </div>
-          <Link className={actionStyle("secondary")} href="/rsu/admin/cycles">Open placement cycles <ArrowRight aria-hidden="true" className="size-4" /></Link>
+          <Link className={actionStyle("secondary")} href="/rsu/admin/cycles">Go to practicum cycles <ArrowRight aria-hidden="true" className="size-4" /></Link>
         </div>
       )}
 

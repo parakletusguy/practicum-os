@@ -94,16 +94,11 @@ export default async function MatchingPage(props: MatchingPageProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            <span>Practicum Management</span>
-            <span>•</span>
-            <span className="text-emerald-600">Phase 2: Matching</span>
-          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Placement Matching Workspace
+            Match students to agencies
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Distribute students across accredited practice settings via algorithmic matching or coordinator review.
+            Review suggested placements or assign students to agencies yourself.
           </p>
         </div>
 

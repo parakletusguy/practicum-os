@@ -2,17 +2,7 @@ import { requirePortalAccess } from "@/lib/portal-access";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import {
-  GraduationCap,
-  Printer,
-  FileSpreadsheet,
-  Award,
-  CheckCircle2,
-  Lock,
-  ArrowRight,
-  ShieldCheck,
-  Building2,
-} from "lucide-react";
+import { Printer, FileSpreadsheet, Award, CheckCircle2, Lock, ArrowRight, ShieldCheck, Building2 } from "lucide-react";
 
 export default async function OfficialReportsDeskPage(
   props: {
@@ -53,15 +43,11 @@ export default async function OfficialReportsDeskPage(
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 uppercase tracking-wider mb-1">
-            <GraduationCap className="w-4 h-4 text-emerald-600" />
-            University Academic Registry
-          </div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Official Practicum Transcripts & Institutional Broadsheet
+            Transcripts and reports
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Generate verifiable individual student practicum transcripts, broadsheet gazettes, and official accreditation reports with cryptographic security seals.
+            View approved grades and issue official practicum transcripts.
           </p>
         </div>
 
@@ -105,7 +91,7 @@ export default async function OfficialReportsDeskPage(
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-900">
-            Student Practicum Dossiers & Official Transcripts
+            Student results and transcripts
           </h3>
           <span className="text-xs text-slate-500">{students.length} Students Enrolled</span>
         </div>

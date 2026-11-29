@@ -3,17 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requirePortalAccess } from "@/lib/portal-access";
 import { isDemoMode } from "@/lib/runtime-mode";
-import { 
-  HeartHandshake, 
-  Sparkles, 
-  ArrowRight, 
-  CheckCircle2, 
-  Clock, 
-  MapPin, 
-  Lock,
-  Building2,
-  Users
-} from "lucide-react";
+import { Sparkles, ArrowRight, CheckCircle2, Clock, MapPin, Lock, Building2, Users } from "lucide-react";
 
 interface AdminNeedsPageProps {
   params: Promise<{
@@ -52,15 +42,11 @@ export default async function AdminNeedsPage({ params }: AdminNeedsPageProps) {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold uppercase tracking-wider mb-1">
-            <HeartHandshake className="w-3.5 h-3.5" />
-            System B Integration
-          </div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Community Needs & Social Care Triage
+            Community support requests
           </h1>
           <p className="text-xs sm:text-sm text-slate-500">
-            Intake pipeline connecting community welfare requests with institutional student placements and accredited partner agencies.
+            Review requests for support and see which agencies are handling them.
           </p>
         </div>
 
@@ -109,10 +95,10 @@ export default async function AdminNeedsPage({ params }: AdminNeedsPageProps) {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <h3 className="font-bold text-slate-900 text-sm">
-            Community Needs Triage Registry
+            Requests for support
           </h3>
           <span className="text-xs text-slate-400 flex items-center gap-1">
-            <Lock className="w-3 h-3" /> De-Identified Public Safeguarding
+            <Lock className="w-3 h-3" /> Personal details hidden
           </span>
         </div>
 

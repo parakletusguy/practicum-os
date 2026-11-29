@@ -37,8 +37,8 @@ export default async function AccessPage({ params }: { params: Promise<{ tenant:
         <Link href={`/${tenant.slug}/admin`} className={actionStyle("secondary")}>
           <ArrowLeft aria-hidden="true" className="size-4" /> Dashboard
         </Link>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Institutional access</h1>
-        <p className="text-sm text-slate-600">Grant roles and check which accounts have linked their sign-in.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Staff and student access</h1>
+        <p className="text-sm text-slate-600">Assign roles and see who has signed in.</p>
       </header>
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold"><UserRoundPlus aria-hidden="true" className="size-5 text-emerald-800" /> Grant a role</h2>
@@ -46,7 +46,7 @@ export default async function AccessPage({ params }: { params: Promise<{ tenant:
         <MembershipForm tenantSlug={tenant.slug} />
       </section>
       {tenant.slug === "rsu" && <section className="space-y-3 rounded-xl border bg-white p-5">
-        <h2 className="flex items-center gap-2 text-lg font-semibold"><Inbox aria-hidden="true" className="size-5 text-emerald-800" /> Verified email requests</h2>
+        <h2 className="flex items-center gap-2 text-lg font-semibold"><Inbox aria-hidden="true" className="size-5 text-emerald-800" /> Access requests</h2>
         {!pending.length && <p className="text-sm text-slate-600">No pending requests.</p>}
         {pending.map(({ id, email, createdAt }) => <details key={id} className="border-t pt-2">
           <summary className="cursor-pointer break-all text-sm font-medium">{email} · {createdAt.toISOString().slice(0, 10)}</summary>
@@ -54,7 +54,7 @@ export default async function AccessPage({ params }: { params: Promise<{ tenant:
         </details>)}
       </section>}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="flex items-center gap-2 text-lg font-semibold"><Users aria-hidden="true" className="size-5 text-emerald-800" /> Institutional memberships</h2>
+        <h2 className="flex items-center gap-2 text-lg font-semibold"><Users aria-hidden="true" className="size-5 text-emerald-800" /> People and roles</h2>
         {memberships.length === 0 && <p className="text-sm text-slate-600">No memberships have been added.</p>}
         <ul className="divide-y">
           {memberships.map(({ id, role, status, person }) => (

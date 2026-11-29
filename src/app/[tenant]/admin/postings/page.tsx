@@ -71,16 +71,11 @@ export default async function PostingsPage(props: PostingsPageProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            <span>Practicum Management</span>
-            <span>•</span>
-            <span className="text-emerald-600">Phase 2: Postings</span>
-          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Electronic Posting Desk
+            Posting letters
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Issue official posting letters, attach an archival PDF, and track confirmed email delivery separately.
+            Send posting letters and check whether the emails were delivered.
           </p>
         </div>
 

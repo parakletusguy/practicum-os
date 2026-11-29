@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react";
 import type { CycleStatus } from "@prisma/client";
 import { updateCycleStatusAction } from "@/modules/practicum-core/actions";
+import { actionStyle } from "@/components/ui/action-styles";
 
 const labels: Record<CycleStatus, string> = {
   PLANNING: "Return to planning",
-  CAPACITY_OPEN: "Open capacity collection",
-  MATCHING: "Open matching",
+  CAPACITY_OPEN: "Start collecting agency places",
+  MATCHING: "Start matching students",
   ACTIVE: "Start the cycle",
   ASSESSMENT: "Open assessment",
   GRADING: "Open grading",
@@ -32,7 +33,7 @@ export function CycleStatusControl({ tenantSlug, cycleId, nextStatus }: {
 
   return (
     <div className="mt-3 space-y-2">
-      <button type="button" onClick={advance} disabled={pending} className="rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 disabled:opacity-50">
+      <button type="button" onClick={advance} disabled={pending} className={actionStyle(nextStatus === "ARCHIVED" ? "danger" : "secondary")}>
         {pending ? "Updating…" : labels[nextStatus]}
       </button>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

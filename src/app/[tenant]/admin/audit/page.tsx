@@ -1,16 +1,6 @@
 import { requirePortalAccess } from "@/lib/portal-access";
 import { prisma } from "@/lib/db";
-import {
-  History,
-  ShieldCheck,
-  Lock,
-  User,
-  Clock,
-  Search,
-  Filter,
-  FileText,
-  Building2,
-} from "lucide-react";
+import { ShieldCheck, Lock, User, Clock, Search, Filter, FileText, Building2 } from "lucide-react";
 
 export default async function AuditLedgerPage(
   props: {
@@ -33,15 +23,11 @@ export default async function AuditLedgerPage(
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 uppercase tracking-wider mb-1">
-          <History className="w-4 h-4 text-emerald-600" />
-          Institutional Governance & Transparency
-        </div>
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-          Immutable System Audit Ledger
+          Activity history
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Tamper-evident chronological log of all sensitive actions: grade approvals, allocation overrides, clinical hours verification, and supervision records.
+          See who approved grades, changed placements, or verified fieldwork hours.
         </p>
       </div>
 
@@ -51,9 +37,9 @@ export default async function AuditLedgerPage(
           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">
             Audit Ledger Integrity Status
           </span>
-          <h3 className="text-xl font-bold">Cryptographically Verified Audit Stream</h3>
+          <h3 className="text-xl font-bold">What the history includes</h3>
           <p className="text-xs text-slate-300 mt-1 max-w-xl">
-            All administrative, supervisory, and grading mutations are logged with actor identity, resource identifiers, before-state and after-state payloads.
+            Each entry shows who made the change, when it happened, and what changed.
           </p>
         </div>
 
@@ -70,7 +56,7 @@ export default async function AuditLedgerPage(
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-            Recent Audit Events ({auditLogs.length} Events Logged)
+            Recent activity ({auditLogs.length} Events Logged)
           </h3>
           <span className="text-xs font-mono text-slate-400">Tenant: {tenant.name}</span>
         </div>

@@ -2,7 +2,7 @@ import { requirePortalAccess } from "@/lib/portal-access";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { VerificationTableClient } from "@/app/[tenant]/field/verifications/verification-table-client";
-import { BookOpenCheck, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 export default async function AdminLogbookPage(
   props: {
@@ -62,15 +62,11 @@ export default async function AdminLogbookPage(
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 uppercase tracking-wider mb-1">
-          <BookOpenCheck className="w-4 h-4 text-emerald-600" />
-          Directorate E-Logbook Registry
-        </div>
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-          Cohort E-Logbook & Clinical Practice Repository
+          Review fieldwork
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Complete institutional oversight of all practice logs, hours verification statuses, ScopeGuard levels, and tamper-checksum digital seals.
+          Read students’ fieldwork entries and see which hours supervisors have verified.
         </p>
       </div>
 

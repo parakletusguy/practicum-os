@@ -67,16 +67,11 @@ export default async function AgenciesPage(props: AgenciesPageProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            <span>Practicum Management</span>
-            <span>•</span>
-            <span className="text-emerald-600">Phase 1: Capacity Collection</span>
-          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Placement Partner Agencies & Capacity
+            Host agencies
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Register accredited practice organisations, collect available slots, and define practice areas.
+            Register host agencies, review their accreditation, and record how many students they can take.
           </p>
         </div>
 

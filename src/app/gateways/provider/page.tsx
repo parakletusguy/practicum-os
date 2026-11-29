@@ -104,7 +104,7 @@ export default function ProviderOnboardingPage() {
         </div>
       </section>
 
-      <main className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex-1">
+      <main id="main-content" className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex-1">
         {successResult ? (
           <div className="bg-white rounded-2xl border border-emerald-200 p-6 sm:p-10 shadow-sm text-center animate-in fade-in duration-200">
             <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center mb-4">

@@ -2,7 +2,7 @@ import { requirePortalAccess } from "@/lib/portal-access";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { AlertTriageClient } from "@/app/[tenant]/faculty/alerts/alert-triage-client";
-import { AlertTriangle, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 
 export default async function AdminAlertsPage(
   props: {
@@ -59,15 +59,11 @@ export default async function AdminAlertsPage(
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-rose-700 uppercase tracking-wider mb-1">
-          <AlertTriangle className="w-4 h-4 text-rose-600" />
-          Institutional Quality Assurance
-        </div>
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-          Cohort-Wide Early Warning Risk Triage
+          Student alerts
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Monitor at-risk placements, supervision deficits, and student logbook inactivity across all partner institutions.
+          Follow up on missed supervision, gaps in logbook entries, and placement concerns.
         </p>
       </div>
 

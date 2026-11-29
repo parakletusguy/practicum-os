@@ -129,7 +129,7 @@ export default function NeedMatcherDeskPage() {
       </section>
 
       {/* Main Workspace */}
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
+      <main id="main-content" className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Needs Roster */}
           <div className="lg:col-span-5 flex flex-col space-y-3">
@@ -178,20 +178,22 @@ export default function NeedMatcherDeskPage() {
                   const isMatched = req.status === "MATCHED";
 
                   return (
-                    <div
+                    <button
                       key={req.id}
+                      type="button"
+                      aria-pressed={isSelected}
                       onClick={() => setSelectedRequestId(req.id)}
-                      className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+                      className={`block w-full rounded-2xl border p-4 text-left transition-colors ${
                         isSelected
                           ? "border-indigo-500 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-500"
                           : "border-slate-200/90 bg-white hover:border-slate-300"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="mb-2 flex items-center justify-between gap-2">
                         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${catMeta.colorBadge}`}>
                           {catMeta.label}
                         </span>
-                        <div className="flex items-center gap-1.5">
+                        <span className="flex items-center gap-1.5">
                           <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${urgencyBadge}`}>
                             {req.urgencyLevel}
                           </span>
@@ -200,25 +202,25 @@ export default function NeedMatcherDeskPage() {
                               Matched
                             </span>
                           )}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
 
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-1 mb-1">
+                      <span className="mb-1 line-clamp-1 text-xs font-bold text-slate-900 sm:text-sm">
                         {req.title}
-                      </h4>
+                      </span>
 
-                      <p className="text-xs text-slate-600 line-clamp-2 mb-2 leading-relaxed">
+                      <span className="mb-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
                         {req.description}
-                      </p>
+                      </span>
 
-                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <span className="flex items-center justify-between text-[11px] text-slate-500">
                         <span className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3" />
+                          <MapPin aria-hidden="true" className="size-3" />
                           {req.locationCity || "Nigeria"}
                         </span>
                         <span>{new Date(req.createdAt).toLocaleDateString()}</span>
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
