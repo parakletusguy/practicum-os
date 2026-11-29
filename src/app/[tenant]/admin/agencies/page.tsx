@@ -6,6 +6,9 @@ import { AgencyCapacityControls } from "./agency-capacity-controls";
 import { HostDepartmentsForm } from "./host-departments-form";
 import { accreditationDueDate, renewalLabel } from "@/modules/placement-matching/accreditation";
 import { hostAgencyTypes } from "@/modules/placement-matching/host-agency-types";
+import { ministryCapacityPath } from "@/modules/placement-matching/rsu-ministry-capacity";
+import { actionStyle } from "@/components/ui/action-styles";
+import { isDemoMode } from "@/lib/runtime-mode";
 import Link from "next/link";
 
 interface AgenciesPageProps {
@@ -65,7 +68,12 @@ export default async function AgenciesPage(props: AgenciesPageProps) {
           </p>
         </div>
 
-        <AgencyModalClient tenantSlug={tenantSlug} activeCycles={activeCycles} />
+        <div className="flex flex-wrap items-center gap-2">
+          {tenantSlug === "rsu" && !isDemoMode() && (
+            <Link href={ministryCapacityPath} className={actionStyle("secondary")}>Review ministry responses</Link>
+          )}
+          <AgencyModalClient tenantSlug={tenantSlug} activeCycles={activeCycles} />
+        </div>
       </div>
 
       {/* Summary KPI Cards */}

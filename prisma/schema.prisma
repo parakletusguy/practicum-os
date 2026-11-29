@@ -87,6 +87,7 @@ model Organisation {
   auditLogs          AuditLog[]
   emailDeliveries    EmailDelivery[]
   studentIntakes     StudentIntakeResponse[]
+  hostCapacityIntakes HostCapacityResponse[]
 
   @@map("organisations")
 }
@@ -241,6 +242,31 @@ model StudentIntakeResponse {
   @@unique([tenantId, sourceId])
   @@index([tenantId, status, submittedAt, id])
   @@map("student_intake_responses")
+}
+
+enum HostCapacityReviewStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+model HostCapacityResponse {
+  id            String                   @id @default(uuid())
+  tenantId      String                   @map("tenant_id")
+  sourceId      String                   @map("source_id")
+  submittedAt   DateTime                 @map("submitted_at") @db.Timestamptz(6)
+  period        String
+  contactName   String                   @map("contact_name")
+  contactEmail  String                   @map("contact_email")
+  departments   Json
+  status        HostCapacityReviewStatus @default(PENDING)
+  reviewedAt    DateTime?                @map("reviewed_at") @db.Timestamptz(6)
+
+  tenant Organisation @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, sourceId])
+  @@index([tenantId, status, submittedAt, id])
+  @@map("host_capacity_responses")
 }
 
 // ==========================================
