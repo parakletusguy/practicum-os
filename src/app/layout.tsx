@@ -21,8 +21,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "PracticumOS" }],
   icons: {
-    icon: { url: "/brand/practicum-32.png", sizes: "32x32", type: "image/png" },
-    apple: "/brand/practicum-180.png",
+    icon: { url: "/brand/meeting-point-32.png", sizes: "32x32", type: "image/png" },
+    apple: "/brand/meeting-point-180.png",
   },
   openGraph: {
     title: "PracticumOS — Practicum coordination workspace",

@@ -179,7 +179,7 @@ export function TenantSidebar({ tenantSlug, tenantName, canManageAccess, canOpen
           <div className="flex items-center justify-between">
             <div className="min-w-0 space-y-2">
               <Link href={`/${tenantSlug}/admin`} onClick={close} className="inline-flex rounded-lg text-white focus-visible:outline-2 focus-visible:outline-emerald-300">
-                <PracticumLogo inverse />
+                <PracticumLogo inverse className="sm:w-44 md:w-48" />
               </Link>
               <div className="truncate text-xs font-medium text-slate-300" title={tenantName}>{tenantName}</div>
             </div>
