@@ -1,3 +1,5 @@
+import { usesProductionSiteUrl } from "@/lib/site-url";
+
 /**
  * Route Handlers do not receive Server Actions' built-in Origin/Host check.
  * Cookie-authenticated browser writes therefore require a configured canonical
@@ -10,7 +12,12 @@ export function hasTrustedBrowserOrigin(request: Request): boolean {
   if (!origin || !appOrigin) return false;
 
   try {
-    return new URL(origin).origin === new URL(appOrigin).origin;
+    const source = new URL(origin);
+    const configured = new URL(appOrigin);
+    if (!usesProductionSiteUrl(configured.origin)) return source.origin === configured.origin;
+
+    const requestHost = request.headers.get("host") ?? new URL(request.url).host;
+    return usesProductionSiteUrl(source.origin) && source.host === requestHost;
   } catch {
     return false;
   }

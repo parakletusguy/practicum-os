@@ -38,7 +38,7 @@ export default async function PlatformPage() {
   const activeCycles = institutions.reduce((total, { _count }) => total + _count.practicumCycles, 0);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-paper text-navy-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
           <PracticumLogo />
@@ -50,9 +50,9 @@ export default async function PlatformPage() {
       </header>
 
       <main className="mx-auto max-w-5xl space-y-8 px-5 py-8 sm:px-8 sm:py-12">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Platform administration</h1>
-          <p className="text-sm text-slate-600">{actor.firstName} {actor.lastName} · Super administrator</p>
+        <div className="space-y-2 border-l-4 border-gold bg-navy-900 px-5 py-6 text-paper sm:px-8">
+          <h1 className="font-display text-5xl font-normal leading-none sm:text-6xl">Platform administration</h1>
+          <p className="text-sm text-paper/85">{actor.firstName} {actor.lastName} · Super administrator</p>
         </div>
 
         <dl className="grid grid-cols-2 gap-x-3 border-y border-slate-200 py-5 sm:max-w-md sm:gap-x-6">

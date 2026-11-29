@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { DemoPersonaBar } from "@/components/layout/DemoPersonaBar";
 import { isDemoMode } from "@/lib/runtime-mode";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "PracticumOS | Practicum coordination workspace",
   description:
     "A workspace for coordinating student placements, fieldwork review, supervision, and assessment.",
@@ -19,14 +21,14 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "PracticumOS" }],
   icons: {
-    icon: { url: "/practicum-mark-32.png", sizes: "32x32", type: "image/png" },
-    apple: "/practicum-mark-192.png",
+    icon: { url: "/brand/practicum-32.png", sizes: "32x32", type: "image/png" },
+    apple: "/brand/practicum-180.png",
   },
   openGraph: {
     title: "PracticumOS — Practicum coordination workspace",
     description:
       "Coordinate placements, fieldwork review, supervision, and assessment from a shared workspace.",
-    url: "https://practicum-os.vercel.app",
+    url: siteUrl,
     siteName: "PracticumOS",
     locale: "en_US",
     type: "website",
@@ -41,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#059669",
+  themeColor: "#11244b",
 };
 
 export default function RootLayout({

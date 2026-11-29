@@ -169,17 +169,17 @@ export function TenantSidebar({ tenantSlug, tenantName, canManageAccess, canOpen
           if (event.key === "Escape" && isOpen) closeMenu();
         }}
         className={cn(
-          "w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0 border-r border-slate-800 transition-transform duration-200 ease-in-out z-50",
+          "w-64 bg-navy-900 text-paper/80 flex flex-col flex-shrink-0 border-r border-white/15 transition-transform duration-200 ease-in-out z-50",
           "fixed inset-y-0 left-0 md:static md:translate-x-0",
           isOpen ? "translate-x-0" : "invisible -translate-x-full md:visible"
         )}
       >
         {/* Institution Branding */}
-        <div className="p-4 border-b border-slate-800 bg-slate-950/60">
+        <div className="border-b border-white/15 border-t-4 border-t-gold p-4">
           <div className="flex items-center justify-between">
             <div className="min-w-0 space-y-2">
               <Link href={`/${tenantSlug}/admin`} onClick={close} className="inline-flex rounded-lg text-white focus-visible:outline-2 focus-visible:outline-emerald-300">
-                <PracticumLogo />
+                <PracticumLogo inverse />
               </Link>
               <div className="truncate text-xs font-medium text-slate-300" title={tenantName}>{tenantName}</div>
             </div>
@@ -202,7 +202,7 @@ export function TenantSidebar({ tenantSlug, tenantName, canManageAccess, canOpen
         <nav aria-label="Institution navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-thin scrollbar-thumb-slate-800">
           {navigationGroups.map((group, idx) => (
             <div key={idx}>
-              <div className="mb-1 px-3 text-xs font-semibold text-slate-400">
+              <div className="mb-1 px-3 text-xs font-semibold text-paper/70">
                 {group.title}
               </div>
               <div className="space-y-0.5">
@@ -219,7 +219,7 @@ export function TenantSidebar({ tenantSlug, tenantName, canManageAccess, canOpen
                         "group flex min-h-11 items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-300",
                         isActive
                           ? "bg-emerald-600/15 text-emerald-400 font-semibold"
-                          : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                          : "text-paper/80 hover:text-paper hover:bg-navy-800"
                       )}
                     >
                       <div className="flex items-center gap-2.5 truncate">

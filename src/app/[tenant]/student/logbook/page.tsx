@@ -70,19 +70,15 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <header className="flex flex-col justify-between gap-4 border border-slate-200 border-l-8 border-l-navy-900 bg-white p-5 sm:flex-row sm:items-center sm:p-7">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            <span>Student Workspace</span>
-            <span>•</span>
-            <span className="text-emerald-600">Practice Execution</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            E-Logbook & Practice Events
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Log clinical hours, record critical reflections, and submit evidence under ScopeGuard governance.
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-brand-700">
+            <BookOpenCheck aria-hidden="true" className="size-4" /> Student workspace
           </p>
+          <h1>
+            Fieldwork <em className="font-normal text-brand-700">logbook</em>
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">Record practice hours, submit reflections and evidence, and check your supervisor’s feedback.</p>
         </div>
 
         {allocation && (
@@ -93,7 +89,7 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
             canSubmit={canSubmit}
           />
         )}
-      </div>
+      </header>
 
       {allocation && <OfflineLogbook key={queueScope} tenantSlug={tenantSlug} allocationId={allocation.id} scope={queueScope} canSubmit={canSubmit} />}
 

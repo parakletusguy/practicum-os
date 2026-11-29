@@ -1,7 +1,7 @@
 :root {
   font-family: system-ui, sans-serif;
-  color: #152a24;
-  background: #f4f8f5;
+  color: #11244b;
+  background: #f4f1e8;
   line-height: 1.5;
 }
 * { box-sizing: border-box; }
@@ -10,12 +10,12 @@ body { margin: 0; }
 main { max-width: 44rem; margin: auto; padding: 1.5rem 1rem 3rem; }
 header { padding: 1rem 0 .5rem; }
 h1, h2, p { margin: 0 0 .65rem; }
-h1 { font-size: clamp(1.8rem, 6vw, 2.65rem); letter-spacing: -.04em; }
+h1 { font-family: Georgia, serif; font-size: clamp(1.9rem, 6vw, 2.65rem); font-weight: 400; letter-spacing: -.04em; }
 h2 { font-size: 1.15rem; }
-.brand { color: #176343; font-weight: 700; }
+.brand { color: #166f35; font-weight: 700; }
 a { color: #155c41; }
 .panel, .entries li { background: white; border: 1px solid #cbd9ce; border-radius: .9rem; padding: 1rem; }
-.panel { display: grid; gap: 1rem; }
+.panel { display: grid; gap: 1rem; border-left: .375rem solid #11244b; }
 .grid, .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
 label { display: grid; gap: .3rem; font-size: .925rem; font-weight: 600; }
 label span, .hint { color: #486153; font-weight: 400; font-size: .875rem; }

@@ -1,25 +1,25 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export function PracticumMark({ className }: { className?: string }) {
+export function PracticumMark({ className, inverse = false }: { className?: string; inverse?: boolean }) {
   return (
     <Image
-      src="/practicum-mark-192.png"
+      src={inverse ? "/brand/cap-inverse.webp" : "/brand/cap.webp"}
       alt=""
-      width={36}
-      height={36}
+      width={38}
+      height={29}
       unoptimized
       loading="eager"
-      className={cn("size-9 shrink-0", className)}
+      className={cn("h-auto w-9 shrink-0", className)}
     />
   );
 }
 
-export function PracticumLogo({ className }: { className?: string }) {
+export function PracticumLogo({ className, inverse = false }: { className?: string; inverse?: boolean }) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-2.5", className)}>
-      <PracticumMark />
-      <span className="text-[1.0625rem] font-bold tracking-[-0.035em]">PracticumOS</span>
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5", inverse ? "text-paper" : "text-navy-900", className)}>
+      <PracticumMark inverse={inverse} />
+      <span className="text-xl font-extrabold tracking-[-0.05em] sm:text-[1.35rem]">Practicum<span className={inverse ? "text-emerald-300" : "text-brand-700"}>OS</span></span>
     </span>
   );
 }

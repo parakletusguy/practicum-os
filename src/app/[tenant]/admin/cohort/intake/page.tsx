@@ -46,7 +46,7 @@ export default async function StudentIntakePage({ params, searchParams }: {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-navy-900 pb-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Review student registrations</h1>
           <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -59,7 +59,7 @@ export default async function StudentIntakePage({ params, searchParams }: {
       </header>
 
       {!cycles.length && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border border-slate-200 border-l-4 border-l-gold bg-white p-4 text-sm sm:p-5">
           <div className="flex items-start gap-3">
             <CalendarDays aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-emerald-700" />
             <div>
@@ -72,8 +72,8 @@ export default async function StudentIntakePage({ params, searchParams }: {
       )}
 
       <section aria-labelledby="pending-heading" className="space-y-3">
-        <h2 id="pending-heading" className="flex items-center gap-2 text-lg font-semibold">
-          <ClipboardList aria-hidden="true" className="size-5 text-emerald-700" /> Awaiting review ({total})
+        <h2 id="pending-heading" className="flex items-center gap-2 font-display text-3xl leading-none text-navy-900">
+          <ClipboardList aria-hidden="true" className="size-6 text-brand-700" /> Awaiting review ({total})
         </h2>
         {responses.length ? (
           <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
@@ -81,7 +81,7 @@ export default async function StudentIntakePage({ params, searchParams }: {
               <li key={response.id} className="flex flex-col items-start justify-between gap-4 p-4 sm:flex-row sm:p-5">
                 <div className="min-w-0 space-y-1">
                   <h3 className="font-semibold">{response.firstName} {response.lastName}</h3>
-                  <p className="wrap-anywhere text-sm text-slate-700">{response.email}</p>
+                  <p className="break-all text-sm text-slate-700">{response.email}</p>
                   <p className="text-sm text-slate-700">Matriculation number {response.matricNumber}</p>
                   <p className="text-sm text-slate-700">{response.level ? `Level ${response.level.slice(0, -1)}` : "Level not supplied"}</p>
                   <time className="block text-sm text-slate-600" dateTime={response.submittedAt.toISOString()}>

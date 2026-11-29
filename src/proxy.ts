@@ -1,6 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicConfig, isDemoMode } from "@/lib/runtime-mode";
+import { legacySiteUrl, siteUrl } from "@/lib/site-url";
+
+const legacyEntryPaths = new Set(["/", "/rsu", "/auth/login"]);
+const legacyHost = new URL(legacySiteUrl).host;
 
 function isProtectedWorkspace(pathname: string) {
   return (
@@ -12,6 +16,16 @@ function isProtectedWorkspace(pathname: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    request.headers.get("host") === legacyHost &&
+    legacyEntryPaths.has(pathname)
+  ) {
+    const canonical = new URL(siteUrl);
+    canonical.pathname = pathname;
+    canonical.search = request.nextUrl.search;
+    return NextResponse.redirect(canonical);
+  }
 
   if (isDemoMode() || !isProtectedWorkspace(pathname)) {
     return NextResponse.next({ request });

@@ -10,9 +10,9 @@ import {
   Layers, 
   Award, 
   ChevronRight,
-  GraduationCap,
   X
 } from "lucide-react";
+import { PracticumLogo } from "@/components/layout/PracticumLogo";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/layout/SidebarContext";
 
@@ -74,18 +74,16 @@ export function StudentSidebar({
 
       <aside
         className={cn(
-          "w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0 border-r border-slate-800 transition-transform duration-200 ease-in-out z-50",
+          "w-64 bg-navy-900 text-slate-300 flex flex-col flex-shrink-0 border-r border-slate-800 transition-transform duration-200 ease-in-out z-50",
           "fixed inset-y-0 left-0 md:static md:translate-x-0",
-          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+          isOpen ? "translate-x-0" : "invisible -translate-x-full md:visible"
         )}
       >
         {/* Student Profile Header */}
-        <div className="p-4 border-b border-slate-800 bg-slate-950/60">
+        <div className="border-b border-white/15 border-t-4 border-t-gold p-4">
+          <div className="mb-3"><PracticumLogo inverse /></div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold shadow-md shadow-emerald-700/30">
-                <GraduationCap className="w-5 h-5" />
-              </div>
               <div className="overflow-hidden">
                 <h2 className="text-sm font-bold text-white truncate">
                   {studentName}
@@ -100,7 +98,7 @@ export function StudentSidebar({
             <button
               type="button"
               onClick={close}
-              className="md:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+              className="md:hidden p-1.5 text-paper/75 hover:text-white rounded-lg hover:bg-slate-800"
               aria-label="Close sidebar"
             >
               <X className="w-5 h-5" />

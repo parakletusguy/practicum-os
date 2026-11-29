@@ -49,7 +49,7 @@ export default async function FieldSupervisorLayout(
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
+      <div className="flex h-dvh bg-paper overflow-hidden font-sans">
         <FieldSidebar
           tenantSlug={params.tenant}
           supervisorName={supervisorName}
@@ -63,7 +63,7 @@ export default async function FieldSupervisorLayout(
             agencyName={agencyName}
             pendingCount={pendingCount}
           />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">{children}</main>
+          <main className="workspace-page flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">{children}</main>
         </div>
       </div>
     </SidebarProvider>

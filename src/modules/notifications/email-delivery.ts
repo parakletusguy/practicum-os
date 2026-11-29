@@ -8,6 +8,7 @@ import {
   SystemRole,
 } from "@prisma/client";
 import { db } from "@/lib/db";
+import { legacySiteUrl, siteUrl } from "@/lib/site-url";
 import {
   assertEmailDeliveryConfigured,
   EmailDeliveryConfigurationError,
@@ -187,8 +188,9 @@ function getAlertLink(tenantSlug: string) {
   const rawUrl = process.env.NEXT_PUBLIC_APP_URL;
   if (!rawUrl) return null;
   try {
-    const appUrl = new URL(rawUrl);
-    if (appUrl.protocol !== "https:" && process.env.NODE_ENV === "production") return null;
+    const configured = new URL(rawUrl);
+    if (configured.protocol !== "https:" && process.env.NODE_ENV === "production") return null;
+    const appUrl = configured.origin === legacySiteUrl ? new URL(siteUrl) : configured;
     return new URL(`/${encodeURIComponent(tenantSlug)}/faculty/alerts`, appUrl).toString();
   } catch {
     return null;

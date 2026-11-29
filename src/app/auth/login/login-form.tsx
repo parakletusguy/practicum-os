@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, KeyRound, LoaderCircle, Mail, RotateCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenCheck, KeyRound, LoaderCircle, Mail, RotateCw } from "lucide-react";
 import { PracticumLogo } from "@/components/layout/PracticumLogo";
 import { actionStyle, formControlStyle } from "@/components/ui/action-styles";
 import { DEMO_PERSONAS, type DemoPersonaKey } from "@/lib/auth-personas";
@@ -77,13 +77,14 @@ export function LoginForm({ destination, demoEnabled, initialMessage, communityS
 
   const primary = actionStyle("primary", "w-full");
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900 sm:py-20">
-      <div className="mx-auto max-w-md space-y-5">
-        <Link href={rsuPilot ? "/rsu" : "/"} className="inline-flex rounded-lg text-slate-900"><PracticumLogo /></Link>
-        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="space-y-1">
+    <main className="bg-paper px-5 py-7 text-navy-900 sm:py-12">
+      <div className="mx-auto max-w-5xl">
+        <Link href={rsuPilot ? "/rsu" : "/"} aria-label="PracticumOS home" className="inline-flex min-h-11 items-center"><PracticumLogo /></Link>
+        <div className="mt-5 grid border border-slate-200 bg-white md:grid-cols-[1.15fr_.85fr]">
+        <section className="space-y-5 p-6 sm:p-10 lg:p-12">
+          <div className="space-y-2">
             {rsuPilot && <p className="text-sm font-semibold text-emerald-800">Rivers State University · Social Work</p>}
-            <h1 className="text-2xl font-bold">{communitySignUp ? "Sign in to community services" : "Sign in to your practicum"}</h1>
+            <h1 className="font-display text-5xl font-normal leading-[0.92] sm:text-6xl">{communitySignUp ? "Sign in to community services" : "Sign in to your practicum"}</h1>
             <p className="text-sm leading-6 text-slate-600">
               {communitySignUp ? "Enter your email to receive a confirmation link." : awaitingCode
                 ? "Enter the one-time code sent to your email address."
@@ -125,7 +126,17 @@ export function LoginForm({ destination, demoEnabled, initialMessage, communityS
             </div>
           </form>}
         </section>
-        {demoEnabled && <details className="rounded-xl border bg-white p-4 text-sm">
+        <aside className="flex flex-col justify-center gap-4 border-t-4 border-gold bg-navy-900 px-6 py-7 text-paper sm:px-10 md:border-l-4 md:border-t-0 lg:px-12">
+          <BookOpenCheck aria-hidden="true" className="size-7 text-gold" />
+          <p className="font-display text-3xl leading-none sm:text-4xl">{rsuPilot ? "RSU staff workspace" : communitySignUp ? "Community services" : "Your practicum workspace"}</p>
+          <p className="max-w-xs text-sm leading-6 text-paper/85">
+            {rsuPilot ? "Once signed in, staff can open the pilot dashboard and review student registrations."
+              : communitySignUp ? "Sign in to request support or manage a service referral."
+              : "Your account opens the workspace for the roles assigned by your practicum office."}
+          </p>
+        </aside>
+        </div>
+        {demoEnabled && <details className="mt-5 rounded-xl border bg-white p-4 text-sm">
           <summary className="cursor-pointer font-semibold">Open a local demo role</summary>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {Object.values(DEMO_PERSONAS).map((persona) => <button type="button" key={persona.key} disabled={pending}

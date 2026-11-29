@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  GraduationCap,
   CalendarCheck,
   AlertTriangle,
   Users,
@@ -13,6 +12,7 @@ import {
   BookOpen,
   X,
 } from "lucide-react";
+import { PracticumLogo } from "@/components/layout/PracticumLogo";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/layout/SidebarContext";
 
@@ -69,18 +69,16 @@ export function FacultySidebar({
 
       <aside
         className={cn(
-          "w-64 bg-slate-950 border-r border-slate-800 flex flex-col flex-shrink-0 text-slate-300 transition-transform duration-200 ease-in-out z-50",
+          "w-64 bg-navy-900 border-r border-slate-800 flex flex-col flex-shrink-0 text-slate-300 transition-transform duration-200 ease-in-out z-50",
           "fixed inset-y-0 left-0 md:static md:translate-x-0",
-          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+          isOpen ? "translate-x-0" : "invisible -translate-x-full md:visible"
         )}
       >
         {/* Brand Header */}
-        <div className="p-4 border-b border-slate-800">
+        <div className="border-b border-white/15 border-t-4 border-t-gold p-4">
+          <div className="mb-3"><PracticumLogo inverse /></div>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
-                <GraduationCap className="w-5 h-5" />
-              </div>
               <div>
                 <h1 className="font-bold text-white text-sm leading-tight">Faculty Desk</h1>
                 <p className="text-[11px] text-blue-400 font-medium">Academic Supervisor</p>
@@ -91,7 +89,7 @@ export function FacultySidebar({
             <button
               type="button"
               onClick={close}
-              className="md:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-900"
+              className="md:hidden p-1.5 text-paper/75 hover:text-white rounded-lg hover:bg-slate-900"
               aria-label="Close sidebar"
             >
               <X className="w-5 h-5" />
@@ -127,7 +125,7 @@ export function FacultySidebar({
                   "flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all",
                   isActive
                     ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
-                    : "text-slate-400 hover:text-white hover:bg-slate-900"
+                    : "text-paper/75 hover:text-white hover:bg-slate-900"
                 )}
               >
                 <div className="flex items-center space-x-2.5">
@@ -149,7 +147,7 @@ export function FacultySidebar({
           <Link
             href={`/${tenantSlug}/field`}
             onClick={close}
-            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-900"
+            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-paper/75 hover:text-white hover:bg-slate-900"
           >
             <span className="flex items-center gap-2">
               <ExternalLink className="w-3.5 h-3.5" />
@@ -159,7 +157,7 @@ export function FacultySidebar({
           <Link
             href={`/${tenantSlug}/student`}
             onClick={close}
-            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-900"
+            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-paper/75 hover:text-white hover:bg-slate-900"
           >
             <span className="flex items-center gap-2">
               <ExternalLink className="w-3.5 h-3.5" />
@@ -169,7 +167,7 @@ export function FacultySidebar({
           <Link
             href={`/${tenantSlug}/admin`}
             onClick={close}
-            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-900"
+            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-paper/75 hover:text-white hover:bg-slate-900"
           >
             <span className="flex items-center gap-2">
               <ExternalLink className="w-3.5 h-3.5" />
@@ -183,7 +181,7 @@ export function FacultySidebar({
           <Link
             href="/"
             onClick={close}
-            className="flex items-center space-x-2 text-xs text-slate-400 hover:text-white transition-colors"
+            className="flex items-center space-x-2 text-xs text-paper/75 hover:text-white transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Back to Home</span>

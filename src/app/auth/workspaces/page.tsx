@@ -55,9 +55,9 @@ export default async function WorkspacesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-7 px-5 py-10 sm:py-16">
+    <main className="mx-auto w-full max-w-3xl space-y-7 px-5 py-10 sm:py-16">
       <PracticumLogo />
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">Your workspaces</h1>
+      <h1 className="border-l-4 border-gold bg-navy-900 px-5 py-6 font-display text-5xl font-normal leading-none text-paper sm:px-8 sm:text-6xl">Your workspaces</h1>
       {workspaces.size ? (
         <ul className="space-y-3">
           {Array.from(workspaces, ([href, { name, role }]) => {

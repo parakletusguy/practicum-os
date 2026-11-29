@@ -1,4 +1,4 @@
-const CACHE_NAME = "practicum-os-static-v3";
+const CACHE_NAME = "practicum-os-static-v4";
 const OFFLINE_PAGE = "/offline-logbook/index.html";
 const OFFLINE_ASSETS = [OFFLINE_PAGE, "/offline-logbook/styles.css", "/offline-logbook/screen.mjs", "/offline-logbook/notebook.mjs"];
 
@@ -8,7 +8,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    Promise.all([caches.delete("practicum-os-v1"), caches.delete("practicum-os-static-v2")])
+    Promise.all([caches.delete("practicum-os-v1"), caches.delete("practicum-os-static-v2"), caches.delete("practicum-os-static-v3")])
       .then(() => self.clients.claim())
   );
 });

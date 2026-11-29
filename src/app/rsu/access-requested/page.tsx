@@ -18,7 +18,7 @@ export default async function RsuAccessRequestedPage() {
     <main className="mx-auto max-w-xl space-y-4 px-5 py-14">
       <PracticumLogo />
       <p className="text-sm font-semibold text-emerald-800">Rivers State University · Social Work</p>
-      <h1 className="text-2xl font-bold">Pilot access requested</h1>
+      <h1 className="font-display text-5xl font-normal leading-none text-navy-900">Pilot access requested</h1>
       <p>Your email is verified. The practicum office needs to assign your role before you can open the pilot workspace.</p>
       <div className="flex gap-4 text-sm font-semibold text-emerald-800">
         <Link href="/auth/workspaces" className="underline">Check workspaces</Link>

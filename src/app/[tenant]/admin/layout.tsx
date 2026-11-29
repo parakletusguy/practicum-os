@@ -40,7 +40,7 @@ export default async function AdminLayout(props: AdminLayoutProps) {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full bg-slate-50 overflow-hidden font-sans">
+      <div className="flex h-dvh w-full bg-paper overflow-hidden font-sans">
         <TenantSidebar tenantSlug={tenantSlug} tenantName={tenantName} canManageAccess={canManageAccess}
           canOpenPlatform={canOpenPlatform} demo={demo} />
         <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
@@ -52,7 +52,7 @@ export default async function AdminLayout(props: AdminLayoutProps) {
             roleLabel={roleLabel}
             allowRoleSwitch={demo}
           />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+          <main className="workspace-page flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
             {children}
           </main>
         </div>

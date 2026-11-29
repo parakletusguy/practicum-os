@@ -12,6 +12,7 @@ import {
   ExternalLink,
   X,
 } from "lucide-react";
+import { PracticumLogo } from "@/components/layout/PracticumLogo";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/layout/SidebarContext";
 
@@ -68,18 +69,16 @@ export function FieldSidebar({
 
       <aside
         className={cn(
-          "w-64 bg-slate-900 border-r border-slate-800 flex flex-col flex-shrink-0 text-slate-300 transition-transform duration-200 ease-in-out z-50",
+          "w-64 bg-navy-900 border-r border-slate-800 flex flex-col flex-shrink-0 text-slate-300 transition-transform duration-200 ease-in-out z-50",
           "fixed inset-y-0 left-0 md:static md:translate-x-0",
-          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+          isOpen ? "translate-x-0" : "invisible -translate-x-full md:visible"
         )}
       >
         {/* Agency & Brand Header */}
-        <div className="p-4 border-b border-slate-800">
+        <div className="border-b border-white/15 border-t-4 border-t-gold p-4">
+          <div className="mb-3"><PracticumLogo inverse /></div>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
-                <Building2 className="w-5 h-5" />
-              </div>
               <div>
                 <h1 className="font-bold text-white text-sm leading-tight">Field Supervisor</h1>
                 <p className="text-[11px] text-emerald-400 font-medium">Agency Workspace</p>
@@ -90,7 +89,7 @@ export function FieldSidebar({
             <button
               type="button"
               onClick={close}
-              className="md:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+              className="md:hidden p-1.5 text-paper/75 hover:text-white rounded-lg hover:bg-slate-800"
               aria-label="Close sidebar"
             >
               <X className="w-5 h-5" />
@@ -124,7 +123,7 @@ export function FieldSidebar({
                   "flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all",
                   isActive
                     ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20 font-semibold"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800"
+                    : "text-paper/75 hover:text-white hover:bg-slate-800"
                 )}
               >
                 <div className="flex items-center space-x-2.5">
@@ -146,7 +145,7 @@ export function FieldSidebar({
           <Link
             href={`/${tenantSlug}/student`}
             onClick={close}
-            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800"
+            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-paper/75 hover:text-white hover:bg-slate-800"
           >
             <span className="flex items-center gap-2">
               <ExternalLink className="w-3.5 h-3.5" />
@@ -156,7 +155,7 @@ export function FieldSidebar({
           <Link
             href={`/${tenantSlug}/faculty`}
             onClick={close}
-            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800"
+            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-paper/75 hover:text-white hover:bg-slate-800"
           >
             <span className="flex items-center gap-2">
               <ExternalLink className="w-3.5 h-3.5" />
@@ -166,7 +165,7 @@ export function FieldSidebar({
           <Link
             href={`/${tenantSlug}/admin`}
             onClick={close}
-            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800"
+            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-paper/75 hover:text-white hover:bg-slate-800"
           >
             <span className="flex items-center gap-2">
               <ExternalLink className="w-3.5 h-3.5" />
@@ -180,7 +179,7 @@ export function FieldSidebar({
           <Link
             href="/"
             onClick={close}
-            className="flex items-center space-x-2 text-xs text-slate-400 hover:text-white transition-colors"
+            className="flex items-center space-x-2 text-xs text-paper/75 hover:text-white transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Back to Home</span>

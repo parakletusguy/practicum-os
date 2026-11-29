@@ -7,7 +7,7 @@
  */
 
 const RSU_FORM_ID = "1g4LkZ6ZRBvH6MmhV9KzZJ-EsUuIggHvpOJVdZ_JBmfY";
-const INTAKE_URL = "https://practicum-os.vercel.app/api/integrations/rsu-student-intake";
+const INTAKE_URL = "https://pos.sweepacademy.org/api/integrations/rsu-student-intake";
 const LAST_SYNC = "RSU_LAST_SYNC";
 const BATCH_SIZE = 40;
 

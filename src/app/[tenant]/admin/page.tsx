@@ -39,12 +39,12 @@ function SetupCard({ title, icon: Icon, detail, href, label, primary = false }: 
   primary?: boolean;
 }) {
   return (
-    <section className="flex flex-col items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+    <section className="flex flex-col items-start gap-4 border border-slate-200 border-t-4 border-t-brand-600 bg-white p-5 sm:p-6">
       <span className="inline-flex size-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <div className="space-y-1.5">
-        <h2 className="text-base font-semibold text-slate-950">{title}</h2>
+        <h2 className="font-display text-3xl leading-none text-navy-900">{title}</h2>
         <p className="text-sm leading-6 text-slate-700">{detail}</p>
       </div>
       {href && (
@@ -101,10 +101,13 @@ export default async function AdminDashboard(props: AdminDashboardProps) {
     const adminPath = "/" + tenantSlug + "/admin";
     return (
       <div className="mx-auto max-w-6xl space-y-6">
-        <header className="space-y-2 border-b border-slate-200 pb-5 sm:pb-6">
-          <p className="text-sm font-semibold text-emerald-800">{tenant.name}</p>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-4xl">{isRsuPilot ? "Social Work staff pilot" : "Practicum setup"}</h1>
-          {director && <p className="text-sm text-slate-700">{director.name} · Field Director</p>}
+        <header className="workspace-hero flex flex-wrap items-center justify-between gap-4 border-l-4 border-gold bg-navy-900 p-5 text-paper sm:p-8">
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-emerald-300">{tenant.name}</p>
+            <h1>{isRsuPilot ? "Social Work staff pilot" : "Practicum setup"}</h1>
+            {director && <p className="text-sm text-paper/85">{director.name} · Field Director</p>}
+          </div>
+          <Building2 aria-hidden="true" className="hidden size-12 text-gold sm:block" />
         </header>
         <div className={isRsuPilot ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
           <SetupCard
