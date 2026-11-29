@@ -1,19 +1,11 @@
 import { requirePortalAccess } from "@/lib/portal-access";
 import { db } from "@/lib/db";
-import { 
-  Building2, 
-  Plus, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  Users, 
-  Layers, 
-  CheckCircle2,
-  Calendar
-} from "lucide-react";
+import { Building2, MapPin, Phone, Mail } from "lucide-react";
 import { AgencyModalClient } from "./agency-modal-client";
 import { AgencyCapacityControls } from "./agency-capacity-controls";
+import { HostDepartmentsForm } from "./host-departments-form";
 import { accreditationDueDate, renewalLabel } from "@/modules/placement-matching/accreditation";
+import { hostAgencyTypes } from "@/modules/placement-matching/host-agency-types";
 import Link from "next/link";
 
 interface AgenciesPageProps {
@@ -34,19 +26,16 @@ export default async function AgenciesPage(props: AgenciesPageProps) {
   const partnerAgencies = await db.organisation.findMany({
     where: {
       tenantId: tenant.id,
-      orgType: { in: ["MINISTRY", "NGO", "HOSPITAL", "WELFARE_AGENCY", "COMMUNITY_CENTRE"] },
+      orgType: { in: hostAgencyTypes },
     },
     include: {
+      departments: { select: { id: true, name: true }, orderBy: { name: "asc" } },
       placementOffers: {
         include: {
           cycle: true,
         },
       },
-      hostedAllocations: {
-        include: {
-          studentPerson: true,
-        },
-      },
+      _count: { select: { hostedAllocations: true } },
     },
     orderBy: { name: "asc" },
   });
@@ -61,6 +50,7 @@ export default async function AgenciesPage(props: AgenciesPageProps) {
     (acc, a) => acc + a.placementOffers.reduce((sum, o) => sum + o.totalSlots, 0),
     0
   );
+  const accreditedAgencyCount = partnerAgencies.filter((agency) => agency.verificationStatus === "VERIFIED").length;
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -82,37 +72,28 @@ export default async function AgenciesPage(props: AgenciesPageProps) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
           <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Partner Agencies
+            Registered hosts
           </div>
           <div className="text-2xl font-extrabold text-slate-900 mt-1">
-            {partnerAgencies.length} Organisations
-          </div>
-          <div className="text-xs text-emerald-600 font-semibold mt-1">
-            Accredited for field practicum
+            {partnerAgencies.length}
           </div>
         </div>
 
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
           <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Total Declared Capacity
+            Placement slots
           </div>
           <div className="text-2xl font-extrabold text-purple-700 mt-1">
-            {totalSlotsAcrossAgencies} Practice Spaces
-          </div>
-          <div className="text-xs text-slate-500 mt-1">
-            Across clinical & community specialties
+            {totalSlotsAcrossAgencies}
           </div>
         </div>
 
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
           <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Verification Status
+            Accredited hosts
           </div>
-          <div className="text-2xl font-extrabold text-emerald-700 mt-1 flex items-center gap-2">
-            <CheckCircle2 className="w-6 h-6" /> 100% Vetted
-          </div>
-          <div className="text-xs text-slate-500 mt-1">
-            Zero unverified host placements
+          <div className="text-2xl font-extrabold text-emerald-700 mt-1">
+            {accreditedAgencyCount}
           </div>
         </div>
       </div>
@@ -121,7 +102,13 @@ export default async function AgenciesPage(props: AgenciesPageProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {partnerAgencies.map((agency) => {
           const totalAgencyCapacity = agency.placementOffers.reduce((sum, o) => sum + o.totalSlots, 0);
-          const currentPlacedStudents = agency.hostedAllocations.length;
+          const currentPlacedStudents = agency._count.hostedAllocations;
+          const accreditationStatus = agency.verificationStatus === "VERIFIED"
+            ? "Accredited"
+            : agency.verificationStatus === "SUSPENDED" ? "Suspended" : "Accreditation pending";
+          const accreditationColour = agency.verificationStatus === "VERIFIED"
+            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+            : "bg-amber-50 text-amber-900 border-amber-200";
 
           return (
             <div
@@ -144,8 +131,8 @@ export default async function AgenciesPage(props: AgenciesPageProps) {
                     </div>
                   </div>
 
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    {agency.verificationStatus}
+                  <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${accreditationColour}`}>
+                    {accreditationStatus}
                   </span>
                 </div>
 
@@ -169,6 +156,18 @@ export default async function AgenciesPage(props: AgenciesPageProps) {
                       <span>{agency.phone}</span>
                     </div>
                   )}
+                </div>
+
+                <div className="mt-4 border-t border-slate-100 pt-4">
+                  <h4 className="text-sm font-semibold text-slate-900">Departments</h4>
+                  {agency.departments.length > 0 ? (
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+                      {agency.departments.map((department) => <li key={department.id}>{department.name}</li>)}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-sm text-slate-600">No departments listed.</p>
+                  )}
+                  <HostDepartmentsForm tenantSlug={tenantSlug} agencyId={agency.id} />
                 </div>
 
                 {/* Active Placement Offers */}

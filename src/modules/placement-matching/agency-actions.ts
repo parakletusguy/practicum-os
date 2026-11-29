@@ -8,6 +8,7 @@ import { isDemoMode } from "@/lib/runtime-mode";
 import { requirePortalAccess } from "@/lib/portal-access";
 import { z } from "zod";
 import { accreditationReviewAction, accreditationDueDate, renewalDate } from "./accreditation";
+import { hostAgencyTypes } from "./host-agency-types";
 
 const AGENCY_ADMIN_ROLES = [SystemRole.COORDINATOR, SystemRole.INSTITUTION_ADMIN];
 
@@ -70,6 +71,54 @@ export async function createPartnerAgencyAction(data: {
   }
 }
 
+
+export async function addHostDepartmentsAction(tenantSlug: string, agencyId: string, input: string) {
+  const parsed = z.string().max(4_000).safeParse(input);
+  if (!parsed.success) return { success: false, message: "Enter up to 4,000 characters." };
+
+  const names = parsed.data.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
+  if (names.length === 0 || names.length > 50 || names.some((name) => name.length > 120)) {
+    return { success: false, message: "Enter 1 to 50 names, one per line, with up to 120 characters each." };
+  }
+
+  const { tenant, actor } = await requirePortalAccess(tenantSlug, "admin");
+  try {
+    const result = await db.$transaction(async (tx) => {
+      const agency = await tx.organisation.findFirst({
+        where: { id: agencyId, tenantId: tenant.id, orgType: { in: hostAgencyTypes } },
+        select: { departments: { select: { name: true } } },
+      });
+      if (!agency) return { success: false, message: "Host agency unavailable." };
+
+      const seen = new Set(agency.departments.map(({ name }) => name.trim().toLowerCase()));
+      const newDepartments: string[] = [];
+      for (const name of names) {
+        const key = name.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        newDepartments.push(name);
+      }
+      if (!newDepartments.length) return { success: true, message: "Those departments are already listed." };
+
+      await tx.department.createMany({
+        data: newDepartments.map((name) => ({ organisationId: agencyId, name })),
+      });
+      await tx.auditLog.create({ data: {
+        tenantId: tenant.id,
+        actorPersonId: actor.id,
+        actionType: "HOST_DEPARTMENTS_ADDED",
+        resourceType: "Organisation",
+        resourceId: agencyId,
+        afterState: { departmentsAdded: newDepartments },
+      } });
+      return { success: true, message: newDepartments.length === 1 ? "Department added." : `${newDepartments.length} departments added.` };
+    }, { isolationLevel: "Serializable" });
+    if (result.success) revalidatePath(`/${tenantSlug}/admin/agencies`);
+    return result;
+  } catch {
+    return { success: false, message: "Could not save departments. Refresh and try again." };
+  }
+}
 
 const reviewInput = z.object({
   status: z.enum(["VERIFIED", "SUSPENDED"]),
