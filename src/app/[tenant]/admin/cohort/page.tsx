@@ -3,7 +3,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { isDemoMode } from "@/lib/runtime-mode";
 import { rsuStudentIntakePath } from "@/modules/practicum-core/student-intake";
-import { Building2, ClipboardCheck, Search, Users } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Building2, ClipboardCheck, Search, Users } from "lucide-react";
 import { actionStyle, formControlStyle } from "@/components/ui/action-styles";
 import { CohortImportClient } from "./cohort-import-client";
 
@@ -14,10 +14,13 @@ interface CohortPageProps {
   searchParams?: Promise<{
     cycleId?: string;
     q?: string;
+    sort?: string;
   }>;
 }
 
 export const dynamic = "force-dynamic";
+
+const rosterCollator = new Intl.Collator("en-NG", { numeric: true, sensitivity: "base" });
 
 export default async function CohortPage(props: CohortPageProps) {
   const searchParams = await props.searchParams;
@@ -49,13 +52,14 @@ export default async function CohortPage(props: CohortPageProps) {
             },
           },
         },
-        orderBy: { matricNumber: "asc" },
       })
     : [];
 
   const matchedCount = students.filter((s) => s.allocation).length;
   const pendingCount = students.length - matchedCount;
   const search = typeof searchParams?.q === "string" ? searchParams.q.trim().slice(0, 100) : "";
+  const sort = searchParams?.sort;
+  const levelSort = sort === "level-asc" || sort === "level-desc" ? sort : undefined;
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
   const visibleStudents = terms.length
     ? students.filter(({ matricNumber, person }) => {
@@ -63,7 +67,26 @@ export default async function CohortPage(props: CohortPageProps) {
         return terms.every((term) => student.includes(term));
       })
     : students;
+  visibleStudents.sort((left, right) => {
+    if (levelSort) {
+      const leftLevel = left.level?.trim();
+      const rightLevel = right.level?.trim();
+      if (!leftLevel && rightLevel) return 1;
+      if (leftLevel && !rightLevel) return -1;
+      if (leftLevel && rightLevel) {
+        const order = rosterCollator.compare(leftLevel, rightLevel);
+        if (order) return levelSort === "level-desc" ? -order : order;
+      }
+    }
+
+    return rosterCollator.compare(left.person.firstName.trim(), right.person.firstName.trim())
+      || rosterCollator.compare(left.person.lastName.trim(), right.person.lastName.trim())
+      || rosterCollator.compare(left.matricNumber, right.matricNumber)
+      || left.id.localeCompare(right.id);
+  });
   const rosterPath = `/${tenantSlug}/admin/cohort`;
+  const rosterQuery = { cycleId: currentCycle?.id, q: search || undefined };
+  const LevelSortIcon = levelSort === "level-desc" ? ArrowDown : levelSort === "level-asc" ? ArrowUp : ArrowUpDown;
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -93,6 +116,7 @@ export default async function CohortPage(props: CohortPageProps) {
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
           {cycles.length > 1 ? (
             <form action={rosterPath} className="space-y-2">
+              {levelSort && <input type="hidden" name="sort" value={levelSort} />}
               <label className="block text-sm font-medium">Practicum cycle
                 <select name="cycleId" defaultValue={currentCycle?.id ?? ""} required className={formControlStyle}>
                   <option value="" disabled>Choose a cycle</option>
@@ -149,6 +173,7 @@ export default async function CohortPage(props: CohortPageProps) {
           {students.length > 0 && (
             <form action={rosterPath} role="search" aria-label="Search the roster" className="flex flex-wrap items-center gap-2">
               {currentCycle && <input type="hidden" name="cycleId" value={currentCycle.id} />}
+              {levelSort && <input type="hidden" name="sort" value={levelSort} />}
               <label htmlFor="roster-search" className="sr-only">Student name or matriculation number</label>
               <input
                 id="roster-search"
@@ -161,7 +186,7 @@ export default async function CohortPage(props: CohortPageProps) {
               />
               <button type="submit" className={actionStyle("secondary")}><Search aria-hidden="true" className="size-4" /> Search</button>
               {search && (
-                <Link href={{ pathname: rosterPath, query: { cycleId: currentCycle?.id } }} className={actionStyle("secondary")}>Clear search</Link>
+                <Link href={{ pathname: rosterPath, query: { cycleId: currentCycle?.id, sort: levelSort } }} className={actionStyle("secondary")}>Clear search</Link>
               )}
             </form>
           )}
@@ -171,9 +196,21 @@ export default async function CohortPage(props: CohortPageProps) {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-slate-50/80 text-slate-500 uppercase tracking-wider text-[10px] font-bold border-b border-slate-100">
-                <th className="py-3 px-4">Student Name</th>
+                <th className="py-3 px-4" scope="col" aria-sort={levelSort ? undefined : "ascending"}>
+                  <Link href={{ pathname: rosterPath, query: rosterQuery }} className="inline-flex items-center gap-1 hover:text-slate-900 focus-visible:underline" aria-label="Sort by student name A to Z">
+                    Student Name {levelSort ? <ArrowUpDown aria-hidden="true" className="size-3" /> : <ArrowUp aria-hidden="true" className="size-3" />}
+                  </Link>
+                </th>
                 <th className="py-3 px-4">Matriculation No.</th>
-                <th className="py-3 px-4">Level / Specialty</th>
+                <th className="py-3 px-4" scope="col" aria-sort={levelSort === "level-asc" ? "ascending" : levelSort === "level-desc" ? "descending" : undefined}>
+                  <Link
+                    href={{ pathname: rosterPath, query: { ...rosterQuery, sort: levelSort === "level-asc" ? "level-desc" : "level-asc" } }}
+                    className="inline-flex items-center gap-1 hover:text-slate-900 focus-visible:underline"
+                    aria-label={levelSort === "level-asc" ? "Sort by level, highest first" : "Sort by level, lowest first"}
+                  >
+                    Level / Specialty <LevelSortIcon aria-hidden="true" className="size-3" />
+                  </Link>
+                </th>
                 <th className="py-3 px-4">Location Pref</th>
                 <th className="py-3 px-4">Assigned Placement</th>
                 <th className="py-3 px-4 text-right">Status</th>
