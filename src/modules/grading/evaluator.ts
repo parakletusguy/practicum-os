@@ -10,6 +10,8 @@ import { calculateWeightedGrade, readGradingFormula } from "./formula";
 import { getAssessmentScores } from "./assessment-scores";
 import { hasAuthorizedGradeCorrection, transcriptSeal } from "./transcript";
 import { fieldSupervisorScope } from "@/lib/record-access";
+import { isAswCycle, readAswRubric } from "@/modules/practicum-core/asw";
+import { sanitizeTextForPII } from "@/modules/needs-matching/types";
 
 const GRADING_ADMIN_ROLES = [SystemRole.COORDINATOR, SystemRole.INSTITUTION_ADMIN];
 const assessmentInputs = {
@@ -58,7 +60,7 @@ export async function calculateCohortGradesAction(cycleId: string, tenantSlug: s
         continue;
       }
 
-      const scores = getAssessmentScores(student.allocation, requiredHours);
+      const scores = getAssessmentScores(student.allocation, requiredHours, cycle.eGuideConfig);
       const result = calculateWeightedGrade(scores, formula);
       if (!result.complete) {
         incompleteCount++;
@@ -127,8 +129,8 @@ export async function submitAssessmentEvaluationAction(formData: FormData) {
     const evaluatorType = formData.get("evaluatorType") as "FIELD_SUPERVISOR" | "ACADEMIC_SUPERVISOR";
     const stage = formData.get("stage") as "MIDPOINT" | "FINAL" | "PERIODIC";
     const rubricPayloadJson = formData.get("rubricPayload") as string;
-    const totalScore = parseFloat(formData.get("totalScore") as string);
-    const maxScore = parseFloat(formData.get("maxScore") as string) || 100;
+    let totalScore = parseFloat(formData.get("totalScore") as string);
+    let maxScore = parseFloat(formData.get("maxScore") as string) || 100;
     const qualitativeRemarks = formData.get("qualitativeRemarks") as string;
     const recommendations = formData.get("recommendations") as string;
     const tenantSlug = formData.get("tenantSlug") as string;
@@ -165,10 +167,22 @@ export async function submitAssessmentEvaluationAction(formData: FormData) {
         fieldSupervisorId: true,
         academicSupervisorId: true,
         studentPersonId: true,
-        cycle: { select: { status: true } },
+        cycle: { select: { status: true, eGuideConfig: true } },
       },
     });
     if (!allocation) return { success: false, error: "Placement allocation not found for this institution." };
+    if (isAswCycle(allocation.cycle.eGuideConfig)) {
+      if (isDemoMode()) return { success: false, error: "Sign in to the RSU workspace to record ASW assessments." };
+      const rubric = readAswRubric(rubricPayload);
+      if (!rubric || !["MIDPOINT", "FINAL"].includes(stage)) return { success: false, error: "Rate all seven ASW competencies and add evidence or an observation plan for each." };
+      if ([rubricPayloadJson, qualitativeRemarks, recommendations].some(item => item && sanitizeTextForPII(item).redactedCount)) {
+        return { success: false, error: "Remove personal contact information from the ASW assessment." };
+      }
+      totalScore = rubric.score;
+      maxScore = 100;
+    } else if (readAswRubric(rubricPayload)) {
+      return { success: false, error: "This cycle uses the standard competency rubric." };
+    }
     const existingGrade = await prisma.cohortGrade.findUnique({ where: { cohortStudentId: allocation.cohortStudentId } });
     const correcting = allocation.cycle.status === CycleStatus.GRADING && await hasAuthorizedGradeCorrection(existingGrade);
     if (!correcting && allocation.cycle.status !== CycleStatus.ASSESSMENT && !(allocation.cycle.status === CycleStatus.ACTIVE && stage === "MIDPOINT")) {
@@ -251,7 +265,7 @@ export async function approveCohortGradeAction(formData: FormData) {
       const grade = await tx.cohortGrade.findFirst({
         where: { id: gradeId, cycle: { tenantId: tenant.id, status: CycleStatus.GRADING }, isApproved: false },
         include: {
-          cycle: { select: { requiredHours: true, gradingFormula: true, name: true, academicYear: true } },
+          cycle: { select: { requiredHours: true, gradingFormula: true, name: true, academicYear: true, eGuideConfig: true } },
           cohortStudent: { select: {
             matricNumber: true, person: { select: { firstName: true, lastName: true } },
             allocation: { include: assessmentInputs },
@@ -259,7 +273,7 @@ export async function approveCohortGradeAction(formData: FormData) {
         },
       });
       if (!grade) throw new Error("Only a draft grade in the grading stage can be approved.");
-      const scores = getAssessmentScores(grade.cohortStudent.allocation, grade.cycle.requiredHours);
+      const scores = getAssessmentScores(grade.cohortStudent.allocation, grade.cycle.requiredHours, grade.cycle.eGuideConfig);
       const computed = calculateWeightedGrade(scores, readGradingFormula(grade.cycle.gradingFormula));
       if (!computed.complete || computed.compositeScore !== grade.compositeScore || computed.letterGrade !== grade.letterGrade ||
         scores.fieldEval !== grade.fieldEvalScore || scores.academicEval !== grade.academicEvalScore ||

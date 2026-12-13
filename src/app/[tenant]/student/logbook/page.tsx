@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { LogbookModalClient } from "./logbook-modal-client";
 import { OfflineLogbook } from "@/components/offline-logbook";
+import { aswParticipationLabels, aswWeekStart, countsTowardsRequiredHours, eligibleVerifiedMinutes, isAswCycle, type AswActivity } from "@/modules/practicum-core/asw";
+import { AswWeekSubmit } from "./asw-week-submit";
 
 interface StudentLogbookPageProps {
   params: Promise<{
@@ -58,13 +60,21 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
   const canSubmit = allocation?.status === "ACTIVE" && enrollment?.cycle.status === "ACTIVE";
   const queueScope = allocation ? `${tenant.id}/${actor.id}/${allocation.id}` : "";
   const events = allocation?.practiceEvents || [];
-
-  const verifiedMinutes = events
-    .filter((e) => e.verificationStatus === "VERIFIED")
+  const config = enrollment?.cycle.eGuideConfig;
+  const asw = isAswCycle(config);
+  const savedWeeks = new Map<string, string[]>();
+  for (const event of events) {
+    if (!event.aswActivity || event.aswSubmittedAt || event.verificationStatus !== "PENDING") continue;
+    const week = aswWeekStart(event.eventDate);
+    savedWeeks.set(week, [...(savedWeeks.get(week) ?? []), event.id]);
+  }
+  const simulationMinutes = events.filter(e => e.verificationStatus === "VERIFIED" && (e.aswActivity as AswActivity | null)?.practiceType === "SIMULATION")
     .reduce((sum, e) => sum + e.verifiedMinutes, 0);
 
+  const verifiedMinutes = eligibleVerifiedMinutes(events, config);
+
   const pendingMinutes = events
-    .filter((e) => e.verificationStatus === "PENDING")
+    .filter((e) => e.verificationStatus === "PENDING" && (!e.aswActivity || e.aswSubmittedAt))
     .reduce((sum, e) => sum + e.verifiedMinutes, 0);
 
   return (
@@ -87,11 +97,21 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
             allocationId={allocation.id}
             queueScope={queueScope}
             canSubmit={canSubmit}
+            asw={asw}
           />
         )}
       </header>
 
-      {allocation && <OfflineLogbook key={queueScope} tenantSlug={tenantSlug} allocationId={allocation.id} scope={queueScope} canSubmit={canSubmit} />}
+      {allocation && !asw && <OfflineLogbook key={queueScope} tenantSlug={tenantSlug} allocationId={allocation.id} scope={queueScope} canSubmit={canSubmit} />}
+      {asw && allocation && <section className="space-y-3 rounded-xl border bg-white p-5">
+        <h2 className="text-lg font-bold">Weekly submissions</h2>
+        <p className="text-sm text-slate-600">Use the printable logbook during outages. When you reconnect, enter each paper activity once using its original reference, then submit the week.</p>
+        <Link className="text-sm font-semibold text-emerald-800 underline" href={`/${tenantSlug}/student/guide`}>Handbook and printable logbook</Link>
+        {Array.from(savedWeeks).map(([week, ids]) => <div key={week} className="flex flex-wrap items-start justify-between gap-3 border-t pt-3">
+          <p>Week of {week}</p>
+          {canSubmit && <AswWeekSubmit tenant={tenantSlug} allocationId={allocation.id} week={week} eventIds={ids} />}
+        </div>)}
+      </section>}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -105,6 +125,7 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
           <div className="text-xs text-emerald-600 font-semibold mt-1 flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" /> Approved by Field Supervisor
           </div>
+          {asw && <p className="mt-1 text-xs text-slate-600">{formatMinutesToHours(simulationMinutes)} verified simulation · {countsTowardsRequiredHours(config, "SIMULATION") ? "counts toward required hours" : "excluded from required hours"}</p>}
         </div>
 
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
@@ -156,6 +177,7 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
           ) : (
             events.map((event) => {
               const isVerified = event.verificationStatus === "VERIFIED";
+              const details = event.aswActivity as AswActivity | null;
 
               return (
                 <div key={event.id} className="py-5 first:pt-0 last:pb-0 space-y-3">
@@ -171,7 +193,7 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
                         </span>
                         <span className="text-slate-300">•</span>
                         <span className="font-mono text-xs text-slate-500 font-semibold">
-                          {event.clientRef}
+                          {details ? `${details.reference} · ${details.practiceType === "SIMULATION" ? "Simulation" : "Fieldwork"} · ${aswParticipationLabels[details.participation]}` : event.clientRef}
                         </span>
                       </div>
 
@@ -196,6 +218,7 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
                       Critical Reflection & Ethical Insight:
                     </strong>
                     &quot;{event.criticalReflection}&quot;
+                    {details && <p className="mt-2"><strong>Next action</strong> {details.nextAction}</p>}
                   </div>
 
                   {/* Competency badges & Verification footer */}
@@ -226,7 +249,7 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
                         </span>
                       ) : (
                         <span className="text-amber-600 font-semibold text-xs">
-                          Awaiting Review
+                          {event.verificationStatus === "QUERIED" ? "Returned for correction" : event.verificationStatus === "REJECTED" ? "Rejected" : details && !event.aswSubmittedAt ? "Saved for weekly submission" : "Awaiting review"}
                         </span>
                       )}
                     </div>
@@ -237,6 +260,11 @@ export default async function StudentLogbookPage(props: StudentLogbookPageProps)
                       <strong>Supervisor Feedback:</strong> {event.supervisorNotes}
                     </div>
                   )}
+                  {details && event.verificationStatus === "QUERIED" && <LogbookModalClient tenantSlug={tenantSlug} allocationId={event.allocationId} queueScope={queueScope} canSubmit={canSubmit} asw correction={{
+                    id: event.id, eventDate: event.eventDate.toISOString().slice(0, 10), startTime: event.startTime, endTime: event.endTime,
+                    category: event.category, activityTitle: event.activityTitle, activityDescription: event.activityDescription,
+                    criticalReflection: event.criticalReflection, competenciesTagged: event.competenciesTagged, scopeLevel: event.scopeLevel, asw: details,
+                  }} />}
                 </div>
               );
             })

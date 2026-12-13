@@ -6,6 +6,7 @@ import { CycleDurationType, CycleStatus, SystemRole } from "@prisma/client";
 import { requireTenantRole } from "@/lib/authz";
 import { isDemoMode } from "@/lib/runtime-mode";
 import { canTransitionCycle } from "./workflow-policy";
+import { ASW_EDITION } from "./asw";
 
 const CYCLE_ADMIN_ROLES = [SystemRole.COORDINATOR, SystemRole.INSTITUTION_ADMIN];
 
@@ -19,6 +20,8 @@ export async function createCycleAction(data: {
   startDate: string;
   endDate: string;
   welcomeMessage?: string;
+  asw?: boolean;
+  countSimulationHours?: boolean;
   scopeGuardRules?: { activity: string; allowedScope: string }[];
 }) {
   try {
@@ -32,6 +35,10 @@ export async function createCycleAction(data: {
     const authorization = !isDemoMode()
       ? await requireTenantRole(data.tenantSlug, CYCLE_ADMIN_ROLES)
       : null;
+    if (data.asw && tenant.slug !== "rsu") {
+      return { success: false, error: "The Rivers State ASW edition is available in the RSU workspace." };
+    }
+    if (data.asw && !authorization) return { success: false, error: "Sign in to the RSU workspace to create an ASW cycle." };
 
     const startDate = new Date(data.startDate);
     const endDate = new Date(data.endDate);
@@ -66,6 +73,7 @@ export async function createCycleAction(data: {
         eGuideConfig: {
           welcomeMessage: data.welcomeMessage || "Welcome to your supervised practicum cycle.",
           weeklyTargetHours: 25,
+          ...(data.asw ? { programmeEdition: ASW_EDITION, countSimulationHours: data.countSimulationHours === true } : {}),
         },
         scopeGuardRules: data.scopeGuardRules || [
           { activity: "Unaccompanied High-Risk Home Visit", allowedScope: "DIRECT_SUPERVISION" },

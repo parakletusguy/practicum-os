@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { isDemoMode } from "@/lib/runtime-mode";
 import { queueInitialAlertNotification } from "@/modules/notifications/email-delivery";
+import { eligibleVerifiedMinutes } from "@/modules/practicum-core/asw";
 
 export type EarlyWarningScanResult = {
   success: true;
@@ -56,9 +57,7 @@ export async function scanEarlyWarningsForCycle(
 
   for (const allocation of cycle.allocations) {
     const studentName = `${allocation.cohortStudent.person.firstName} ${allocation.cohortStudent.person.lastName}`;
-    const verifiedHours = allocation.practiceEvents
-      .filter((event) => event.verificationStatus === "VERIFIED")
-      .reduce((sum, event) => sum + event.verifiedMinutes, 0) / 60;
+    const verifiedHours = eligibleVerifiedMinutes(allocation.practiceEvents, cycle.eGuideConfig) / 60;
 
     const hasOpenAlert = (type: "HOURS_BEHIND_SCHEDULE" | "OVERDUE_LOGBOOK_ENTRY" | "MISSED_SUPERVISION_VISIT") =>
       allocation.earlyWarningAlerts.some((alert) => alert.alertType === type);

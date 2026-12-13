@@ -368,6 +368,8 @@ model PracticeEvent {
   scopeLevel              PracticeScopeLevel @default(CO_PRACTICE) @map("scope_level")
   evidenceUrl             String?            @map("evidence_url")
   evidenceSanitized       Boolean            @default(true) @map("evidence_sanitized")
+  aswActivity             Json?              @map("asw_activity")
+  aswSubmittedAt          DateTime?          @map("asw_submitted_at")
   verificationStatus      VerificationStatus @default(PENDING) @map("verification_status")
   supervisorNotes         String?            @map("supervisor_notes")
   verifiedAt              DateTime?          @map("verified_at")

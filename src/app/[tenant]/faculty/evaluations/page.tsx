@@ -2,6 +2,7 @@ import { requirePortalAccess } from "@/lib/portal-access";
 import { prisma } from "@/lib/db";
 import { RubricFormClient } from "@/app/[tenant]/field/evaluations/rubric-form-client";
 import { Award, GraduationCap } from "lucide-react";
+import { isAswCycle, readAswRubric } from "@/modules/practicum-core/asw";
 
 export default async function FacultyEvaluationsPage(
   props: {
@@ -21,6 +22,7 @@ export default async function FacultyEvaluationsPage(
             include: { person: true },
           },
           hostOrg: true,
+          cycle: { select: { eGuideConfig: true } },
           assessments: {
             where: { evaluatorType: "ACADEMIC_SUPERVISOR" },
             orderBy: { submittedAt: "desc" },
@@ -35,12 +37,14 @@ export default async function FacultyEvaluationsPage(
   const traineeOptions = allocations.map((a) => ({
     allocationId: a.id,
     cycleId: a.cycleId,
+    asw: isAswCycle(a.cycle.eGuideConfig),
     studentName: `${a.cohortStudent.person.firstName} ${a.cohortStudent.person.lastName}`,
     matricNumber: a.cohortStudent.matricNumber,
     agencyName: a.hostOrg.name,
     existingAssessments: a.assessments.map((sub) => ({
       stage: sub.stage,
       totalScore: sub.totalScore,
+      incomplete: readAswRubric(sub.rubricPayload)?.complete === false,
       submittedAt: sub.submittedAt,
     })),
   }));

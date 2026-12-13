@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import type { GradeScores } from "./formula";
 import { currentPracticeReports, reportPayload } from "./practice-report";
+import { eligibleVerifiedMinutes, isAswCycle, readAswRubric } from "@/modules/practicum-core/asw";
 
 type GradingAssessment = {
   id: string;
@@ -15,20 +16,19 @@ type GradingAssessment = {
 export function getAssessmentScores(allocation: {
   fieldSupervisorId: string | null;
   academicSupervisorId: string | null;
-  practiceEvents: { verificationStatus: string; verifiedMinutes: number }[];
+  practiceEvents: { verificationStatus: string; verifiedMinutes: number; aswActivity?: Prisma.JsonValue }[];
   assessments: GradingAssessment[];
-} | null, requiredHours: number): GradeScores {
+} | null, requiredHours: number, config?: unknown): GradeScores {
   if (!allocation) return { fieldEval: null, academicEval: null, logbookHours: null, reports: null };
   const assessmentScore = (type: string, evaluatorId: string | null) => {
     const result = allocation.assessments.find((item) =>
       item.stage === "FINAL" && item.evaluatorType === type &&
       item.evaluatorPersonId === evaluatorId && reportPayload(item.rubricPayload).kind !== "PRACTICE_REPORT_REVIEW",
     );
+    if (isAswCycle(config) && !readAswRubric(result?.rubricPayload)?.complete) return null;
     return result && result.maxScore > 0 ? result.totalScore / result.maxScore * 100 : null;
   };
-  const verifiedMinutes = allocation.practiceEvents.filter(({ verificationStatus }) =>
-    verificationStatus === "VERIFIED",
-  ).reduce((sum, item) => sum + item.verifiedMinutes, 0);
+  const verifiedMinutes = eligibleVerifiedMinutes(allocation.practiceEvents, config);
   const reports = currentPracticeReports(allocation.assessments);
   const reviewed = reports.every(({ review }) => review && review.evaluatorPersonId === allocation.academicSupervisorId && review.maxScore > 0);
   return {

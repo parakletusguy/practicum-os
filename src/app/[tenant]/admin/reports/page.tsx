@@ -2,6 +2,7 @@ import { requirePortalAccess } from "@/lib/portal-access";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { eligibleVerifiedMinutes } from "@/modules/practicum-core/asw";
 import { Printer, FileSpreadsheet, Award, CheckCircle2, Lock, ArrowRight, ShieldCheck, Building2 } from "lucide-react";
 
 export default async function OfficialReportsDeskPage(
@@ -100,9 +101,7 @@ export default async function OfficialReportsDeskPage(
           {students.map((student) => {
             const alloc = student.allocation;
             const grade = student.grade;
-            const verifiedMins = alloc?.practiceEvents
-              .filter((e) => e.verificationStatus === "VERIFIED")
-              .reduce((s, e) => s + e.verifiedMinutes, 0) || 0;
+            const verifiedMins = eligibleVerifiedMinutes(alloc?.practiceEvents ?? [], cycle.eGuideConfig);
             const verifiedHours = (verifiedMins / 60).toFixed(1);
 
             return (

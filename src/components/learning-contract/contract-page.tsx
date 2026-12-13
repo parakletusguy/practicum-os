@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requirePortalAccess } from "@/lib/portal-access";
 import { contractRoleLabels, contractRoles, getLearningContract, type ContractRole } from "@/modules/placement-matching/learning-contract";
 import { ContractForm } from "./contract-form";
+import { isAswCycle } from "@/modules/practicum-core/asw";
 
 export async function ContractPage({ tenantSlug, allocationId, role }: {
   tenantSlug: string; allocationId: string; role: ContractRole;
@@ -21,6 +22,10 @@ export async function ContractPage({ tenantSlug, allocationId, role }: {
           {contract.terms.map((term, index) => <li key={index} className="whitespace-pre-wrap">{term}</li>)}
         </ol>
         <p className="text-sm text-slate-600">Version {contract.version.slice(0, 12)}</p>
+        {isAswCycle(contract.allocation.cycle.eGuideConfig) && <div className="flex flex-wrap gap-3 text-sm text-emerald-800">
+          <a className="underline" href="/api/asw-documents/handbook">ASW handbook</a>
+          <a className="underline" href="/api/asw-documents/logbook">Paper induction and learning agreement</a>
+        </div>}
         {contract.amendments[0] && <p className="whitespace-pre-wrap rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Amended on {contract.amendments[0].createdAt.toISOString().slice(0, 10)}. {contract.amendments[0].reason}</p>}
         <ul className="space-y-1 text-sm">
           {contractRoles.map((party) => <li key={party}>{contractRoleLabels[party]} · {contract.signedRoles.includes(party) ? "Signed" : "Pending"}</li>)}

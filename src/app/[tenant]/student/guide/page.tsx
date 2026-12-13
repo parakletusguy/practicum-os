@@ -1,5 +1,7 @@
 import { requirePortalAccess } from "@/lib/portal-access";
 import { db } from "@/lib/db";
+import Link from "next/link";
+import { aswCompetencies, aswDocuments, countsTowardsRequiredHours, isAswCycle } from "@/modules/practicum-core/asw";
 import { 
   BookOpen, 
   ShieldCheck, 
@@ -25,14 +27,49 @@ export default async function GuidePage(props: GuidePageProps) {
   const params = await props.params;
   const tenantSlug = params.tenant;
 
-  const { tenant } = await requirePortalAccess(tenantSlug, "student");
+  const { tenant, actor } = await requirePortalAccess(tenantSlug, "student");
 
-  const activeCycle = await db.practicumCycle.findFirst({
+  const enrollment = await db.cohortStudent.findFirst({
+    where: { personId: actor.id, cycle: { tenantId: tenant.id } },
+    orderBy: { cycle: { createdAt: "desc" } },
+    include: { cycle: true },
+  });
+  const activeCycle = enrollment?.cycle ?? await db.practicumCycle.findFirst({
     where: {
       tenantId: tenant?.id,
       status: "ACTIVE",
     },
   });
+
+  if (enrollment && isAswCycle(enrollment.cycle.eGuideConfig)) {
+    const cycle = enrollment.cycle;
+    return <main className="mx-auto max-w-5xl space-y-6">
+      <header className="border border-slate-200 bg-white p-6">
+        <p className="text-sm font-semibold text-emerald-800">Rivers State University · December 2026 partner-review edition</p>
+        <h1 className="mt-2 text-3xl font-bold">Auxiliary Social Worker Practicum Guide</h1>
+        <p className="mt-2 text-sm">{cycle.requiredHours} required hours. Simulation {countsTowardsRequiredHours(cycle.eGuideConfig, "SIMULATION") ? "counts" : "does not count"} toward this cohort’s requirement.</p>
+      </header>
+      <section className="space-y-2 border bg-white p-6">
+        <h2 className="text-lg font-bold">Handbook and paper forms</h2>
+        {Object.entries(aswDocuments).map(([id, document]) => <p key={id}><a className="text-emerald-800 underline" href={`/api/asw-documents/${id}`}>{document.label} (PDF)</a></p>)}
+        <p className="text-sm text-slate-600">The proposed foreword is pending UNICEF review. Follow the approved instructions and verified contacts for your placement.</p>
+      </section>
+      <section className="space-y-3 border bg-white p-6">
+        <h2 className="text-lg font-bold">Placement workflow</h2>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>Review your permitted duties, learning goals and emergency and alternate reporting contacts with your supervisor before fieldwork.</li>
+          <li>Record de-identified learning notes and approved time. Label simulations and keep incident details and case records in the host agency’s authorised system.</li>
+          <li>Submit each week to your supervisor. During an outage, use the paper form and transfer each activity once when connected.</li>
+          <li>Review C1–C7 at midpoint and final assessment, and reconcile verified hours with the coordinator at completion.</li>
+        </ol>
+        <Link className="inline-block text-emerald-800 underline" href={`/${tenantSlug}/student/logbook`}>Open the ASW logbook</Link>
+      </section>
+      <section className="space-y-2 border bg-white p-6">
+        <h2 className="text-lg font-bold">ASW competencies</h2>
+        <ul className="grid gap-2 sm:grid-cols-2">{aswCompetencies.map(item => <li key={item.code}><strong>{item.code}</strong> {item.title}</li>)}</ul>
+      </section>
+    </main>;
+  }
 
   const guideConfig: any = activeCycle?.eGuideConfig || {};
   const requiredHours = activeCycle?.requiredHours || 400;

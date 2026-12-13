@@ -1,5 +1,8 @@
 "use client";
 
+import { Fragment } from "react";
+import { aswParticipationLabels, aswWeekStart, type AswActivity } from "@/modules/practicum-core/asw";
+
 import { useState } from "react";
 import {
   CheckCircle2,
@@ -20,6 +23,8 @@ import { verifyPracticeEventAction } from "@/modules/supervision/actions";
 
 interface VerificationItem {
   id: string;
+  allocationId: string;
+  aswActivity: AswActivity | null;
   eventDate: string | Date;
   startTime: string;
   endTime: string;
@@ -45,9 +50,10 @@ interface VerificationItem {
 interface Props {
   initialEvents: VerificationItem[];
   tenantSlug: string;
+  canReview?: boolean;
 }
 
-export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
+export function VerificationTableClient({ initialEvents, tenantSlug, canReview = true }: Props) {
   const [events, setEvents] = useState<VerificationItem[]>(initialEvents);
   const [selectedStatus, setSelectedStatus] = useState<string>("PENDING");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -63,9 +69,15 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
       e.activityTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
       `${e.student.firstName} ${e.student.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (e.clientRef && e.clientRef.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      e.aswActivity?.reference.toLowerCase().includes(searchQuery.toLowerCase()) ||
       e.category.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesStatus && matchesSearch;
   });
+  const rowsByWeek = new Map<string, VerificationItem[]>();
+  for (const event of filteredEvents) {
+    const key = event.aswActivity ? `${event.allocationId}/${aswWeekStart(new Date(event.eventDate))}` : "standard";
+    rowsByWeek.set(key, [...(rowsByWeek.get(key) ?? []), event]);
+  }
 
   const pendingCount = events.filter((e) => e.verificationStatus === "PENDING").length;
   const verifiedCount = events.filter((e) => e.verificationStatus === "VERIFIED").length;
@@ -195,7 +207,9 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
-            {filteredEvents.map((event) => {
+            {Array.from(rowsByWeek).map(([key, rows]) => <Fragment key={key}>
+              {key !== "standard" && <h3 className="bg-slate-100 px-5 py-2 text-sm font-semibold">{rows[0].student.firstName} {rows[0].student.lastName} · Week of {key.split("/")[1]}</h3>}
+              {rows.map((event) => {
               const hours = (event.verifiedMinutes / 60).toFixed(1);
               const eventDateStr = new Date(event.eventDate).toLocaleDateString(undefined, {
                 weekday: "short",
@@ -232,6 +246,9 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
                     <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                       {event.activityDescription}
                     </p>
+                    {event.aswActivity && <p className="text-xs text-slate-600">
+                      {event.aswActivity.reference} · {event.aswActivity.practiceType === "SIMULATION" ? "Simulation" : "Fieldwork"} · {aswParticipationLabels[event.aswActivity.participation]} · Next action: {event.aswActivity.nextAction}
+                    </p>}
 
                     {/* Metadata Tags */}
                     <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -300,7 +317,8 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
                   </div>
                 </div>
               );
-            })}
+              })}
+            </Fragment>)}
           </div>
         )}
       </div>
@@ -420,7 +438,8 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
               <textarea
                 value={reviewNotes}
                 onChange={(e) => setReviewNotes(e.target.value)}
-                placeholder="E.g., Well documented case assessment. Good demonstration of active listening and trauma-informed interviewing techniques."
+                readOnly={!canReview || activeModalEvent.verificationStatus !== "PENDING"}
+                placeholder={activeModalEvent.aswActivity ? "Describe what you observed, reviewed or discussed, and any required correction." : "Enter supervisory feedback."}
                 rows={3}
                 className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               />
@@ -445,7 +464,7 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-              <div className="flex items-center gap-2 w-full sm:w-auto">
+              {canReview && activeModalEvent.verificationStatus === "PENDING" && <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   disabled={isSubmitting}
@@ -462,7 +481,7 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
                 >
                   Query / Request Revision
                 </button>
-              </div>
+              </div>}
 
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
@@ -470,9 +489,9 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
                   onClick={() => setActiveModalEvent(null)}
                   className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
                 >
-                  Cancel
+                  Close
                 </button>
-                <button
+                {canReview && activeModalEvent.verificationStatus === "PENDING" && <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleAction("VERIFIED")}
@@ -480,7 +499,7 @@ export function VerificationTableClient({ initialEvents, tenantSlug }: Props) {
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   {isSubmitting ? "Signing..." : "Verify & Approve Hours"}
-                </button>
+                </button>}
               </div>
             </div>
           </div>

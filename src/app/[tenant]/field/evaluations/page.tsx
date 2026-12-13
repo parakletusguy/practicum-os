@@ -2,6 +2,7 @@ import { fieldSupervisorScope } from "@/lib/record-access";
 import { requirePortalAccess } from "@/lib/portal-access";
 import { prisma } from "@/lib/db";
 import { RubricFormClient } from "./rubric-form-client";
+import { isAswCycle, readAswRubric } from "@/modules/practicum-core/asw";
 import { Award, ShieldCheck } from "lucide-react";
 
 export default async function FieldEvaluationsPage(
@@ -22,6 +23,7 @@ export default async function FieldEvaluationsPage(
             include: { person: true },
           },
           hostOrg: true,
+          cycle: { select: { eGuideConfig: true } },
           assessments: {
             where: { evaluatorType: "FIELD_SUPERVISOR" },
             orderBy: { submittedAt: "desc" },
@@ -36,12 +38,14 @@ export default async function FieldEvaluationsPage(
   const traineeOptions = allocations.map((a) => ({
     allocationId: a.id,
     cycleId: a.cycleId,
+    asw: isAswCycle(a.cycle.eGuideConfig),
     studentName: `${a.cohortStudent.person.firstName} ${a.cohortStudent.person.lastName}`,
     matricNumber: a.cohortStudent.matricNumber,
     agencyName: a.hostOrg.name,
     existingAssessments: a.assessments.map((sub) => ({
       stage: sub.stage,
       totalScore: sub.totalScore,
+      incomplete: readAswRubric(sub.rubricPayload)?.complete === false,
       submittedAt: sub.submittedAt,
     })),
   }));
@@ -57,7 +61,7 @@ export default async function FieldEvaluationsPage(
           Clinical Competency Evaluation & Grading Rubric
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Complete standardized CSWE EPAS 9-dimensional evaluations for your assigned supervisees at midpoint and final practicum milestones.
+          Complete the assigned programme rubric at midpoint and final practicum milestones.
         </p>
       </div>
 

@@ -17,6 +17,7 @@ import {
 import { CycleModalClient } from "./cycle-modal-client";
 import { CycleStatusControl } from "./cycle-status-control";
 import { nextCycleStatus } from "@/modules/practicum-core/workflow-policy";
+import { isAswCycle } from "@/modules/practicum-core/asw";
 
 interface CyclesPageProps {
   params: Promise<{
@@ -120,6 +121,7 @@ export default async function CyclesPage(props: CyclesPageProps) {
                 <p className="text-xs text-slate-500 mt-1">
                   {cycle.programme?.name ?? "General Practice"}
                 </p>
+                {isAswCycle(cycle.eGuideConfig) && <Link href={`/${tenantSlug}/admin/logbook?cycle=${cycle.id}`} className="mt-2 inline-block text-sm text-emerald-800 underline">ASW hours reconciliation</Link>}
 
                 <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs">
                   <div>

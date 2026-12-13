@@ -1,3 +1,4 @@
+import { publishedEvent } from "@/modules/logbook/published-events";
 import { fieldSupervisorScope } from "@/lib/record-access";
 import { requirePortalAccess } from "@/lib/portal-access";
 import { ReactNode } from "react";
@@ -29,7 +30,7 @@ export default async function FieldSupervisorLayout(
         where: fieldSupervisorScope(actor.id, tenant.id),
         include: {
           hostOrg: true,
-          practiceEvents: { where: { verificationStatus: "PENDING" } },
+          practiceEvents: { where: { verificationStatus: "PENDING", ...publishedEvent } },
         },
       },
     },

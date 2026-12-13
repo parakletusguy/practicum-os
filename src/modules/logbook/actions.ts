@@ -1,5 +1,7 @@
 "use server";
 
+import { publishedEvent } from "@/modules/logbook/published-events";
+
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { Prisma, PracticeScopeLevel, VerificationStatus, AlertType, AlertSeverity } from "@prisma/client";
@@ -10,6 +12,20 @@ import { AuthenticationError, AuthorizationError, requireTenantRole } from "@/li
 import { fieldSupervisorScope } from "@/lib/record-access";
 import { isDemoMode } from "@/lib/runtime-mode";
 import { queueInitialAlertNotification } from "@/modules/notifications/email-delivery";
+import { aswCompetencies, aswWeekStart, isAswCycle } from "@/modules/practicum-core/asw";
+import { sanitizeTextForPII } from "@/modules/needs-matching/types";
+import { z } from "zod";
+
+const aswDetailsSchema = z.object({
+  practiceType: z.enum(["FIELDWORK", "SIMULATION"]),
+  participation: z.enum(["O", "A", "P"]),
+  breakMinutes: z.number().int().min(0),
+  reference: z.string().trim().toUpperCase().regex(/^W(?!0+-)\d{2,3}-E[1-9]\d{0,3}$/)
+    .transform(reference => reference.replace(/^W0(\d{2}-)/, "W$1")),
+  nextAction: z.string().trim().min(1).max(1000),
+});
+
+
 
 export async function createPracticeEventAction(data: {
   tenantSlug: string;
@@ -26,6 +42,8 @@ export async function createPracticeEventAction(data: {
   scopeLevel: PracticeScopeLevel;
   evidenceUrl?: string;
   submissionId?: string;
+  correctionId?: string;
+  asw?: z.input<typeof aswDetailsSchema>;
 }) {
   try {
     if (data.submissionId && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.submissionId)) {
@@ -37,7 +55,7 @@ export async function createPracticeEventAction(data: {
         status: "ACTIVE",
         cycle: { tenant: { slug: data.tenantSlug }, status: "ACTIVE" },
       },
-      select: { id: true, studentPersonId: true },
+      select: { id: true, studentPersonId: true, cycle: { select: { eGuideConfig: true, startDate: true, endDate: true, tenantId: true } } },
     });
     if (!allocation) {
       return { success: false, error: "Placement allocation not found for this institution." };
@@ -48,6 +66,26 @@ export async function createPracticeEventAction(data: {
       if (actor.id !== allocation.studentPersonId) {
         throw new AuthorizationError("You may only create practice events for your own placement.");
       }
+    }
+
+    const asw = isAswCycle(allocation.cycle.eGuideConfig);
+    if (asw && isDemoMode()) return { success: false, error: "Sign in to the RSU workspace to save ASW entries." };
+    const details = aswDetailsSchema.safeParse(data.asw);
+    const eventDate = new Date(data.eventDate);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.eventDate) || !Number.isFinite(eventDate.getTime()) || eventDate.toISOString().slice(0, 10) !== data.eventDate) {
+      return { success: false, error: "Enter a valid activity date." };
+    }
+    if (asw && (!details.success || data.evidenceUrl || !data.activityTitle.trim() || !data.activityDescription.trim() || !data.criticalReflection.trim() ||
+      !data.competenciesTagged.length || data.competenciesTagged.some(code => !aswCompetencies.some(item => item.code === code)))) {
+      return { success: false, error: "Enter the ASW activity details, at least one competency, and a logbook reference such as W03-E2. Use text only." };
+    }
+    if (!asw && (data.asw || data.correctionId)) return { success: false, error: "This placement uses the standard logbook." };
+    const aswActivity = asw && details.success ? details.data : null;
+    if (aswActivity && (data.eventDate < allocation.cycle.startDate.toISOString().slice(0, 10) || data.eventDate > allocation.cycle.endDate.toISOString().slice(0, 10))) {
+      return { success: false, error: "Use an activity date within your practicum cycle." };
+    }
+    if (aswActivity && sanitizeTextForPII([data.activityTitle, data.activityDescription, data.criticalReflection, aswActivity.nextAction].join(" ")).redactedCount) {
+      return { success: false, error: "Remove personal contact and identification details from the ASW learning record." };
     }
 
     const evidencePath = data.evidenceUrl?.trim();
@@ -64,8 +102,10 @@ export async function createPracticeEventAction(data: {
       return { success: false, error: "Enter a valid end time later than the start time on the same day." };
     }
 
-    // 2. Validate client de-identification (Anti-PII)
-    const deidentResult = validateClientDeidentification(data.clientRef);
+    const netMinutes = totalMinutes - (aswActivity?.breakMinutes ?? 0);
+    if (netMinutes <= 0) return { success: false, error: "Breaks must leave some approved activity time." };
+
+    const deidentResult = aswActivity ? { valid: true, sanitizedRef: null, warning: undefined } : validateClientDeidentification(data.clientRef);
     if (!deidentResult.valid) {
       return { success: false, error: deidentResult.warning };
     }
@@ -102,19 +142,20 @@ export async function createPracticeEventAction(data: {
       eventDate: data.eventDate,
       startTime: data.startTime,
       endTime: data.endTime,
-      verifiedMinutes: totalMinutes,
+      verifiedMinutes: netMinutes,
       activityTitle: data.activityTitle,
       activityDescription: data.activityDescription,
       criticalReflection: data.criticalReflection,
+      ...(aswActivity ? { activityDetails: [aswActivity, data.category, data.scopeLevel, data.competenciesTagged] } : {}),
     });
 
     // 5. Create PracticeEvent record
     const eventData = {
         allocationId: allocation.id,
-        eventDate: new Date(data.eventDate),
+        eventDate,
         startTime: data.startTime,
         endTime: data.endTime,
-        verifiedMinutes: totalMinutes,
+        verifiedMinutes: netMinutes,
         category: data.category,
         clientRef: deidentResult.sanitizedRef,
         activityTitle: data.activityTitle,
@@ -126,12 +167,32 @@ export async function createPracticeEventAction(data: {
         evidenceSanitized: true,
         verificationStatus: VerificationStatus.PENDING,
         tamperChecksum,
+        ...(aswActivity ? { aswActivity } : {}),
     };
     let event;
     try {
-      event = await db.practiceEvent.create({
-        data: { ...eventData, id: data.submissionId },
-      });
+      if (data.correctionId) {
+        const correctedId = data.correctionId;
+        event = await db.$transaction(async (tx) => {
+          const original = await tx.practiceEvent.findFirst({ where: { id: correctedId, allocationId: allocation.id } });
+          if (!original?.aswActivity || (original.aswActivity as { reference?: string }).reference !== aswActivity?.reference) {
+            throw new Error("Keep the original logbook reference when correcting an entry.");
+          }
+          if (original.verificationStatus === "PENDING" && original.tamperChecksum === tamperChecksum) return original;
+          const updated = await tx.practiceEvent.updateMany({
+            where: { id: correctedId, allocationId: allocation.id, verificationStatus: "QUERIED", updatedAt: original.updatedAt },
+            data: { ...eventData, aswSubmittedAt: null, verifiedAt: null },
+          });
+          if (!updated.count) throw new Error("Only entries returned for correction can be edited.");
+          await tx.auditLog.create({ data: { tenantId: allocation.cycle.tenantId, actorPersonId: allocation.studentPersonId,
+            actionType: "ASW_ENTRY_CORRECTED", resourceType: "PracticeEvent", resourceId: correctedId,
+            beforeState: { checksum: original.tamperChecksum }, afterState: { checksum: tamperChecksum },
+          } });
+          return tx.practiceEvent.findUniqueOrThrow({ where: { id: correctedId } });
+        });
+      } else {
+        event = await db.practiceEvent.create({ data: { ...eventData, id: data.submissionId } });
+      }
     } catch (error) {
       if (!data.submissionId || !(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
       event = await db.practiceEvent.findUnique({
@@ -146,7 +207,7 @@ export async function createPracticeEventAction(data: {
           competenciesTagged: { equals: data.competenciesTagged },
         },
       });
-      if (!event) return { success: false, error: "This submission reference was already used. Open the logbook to check its status." };
+      if (!event) return { success: false, error: aswActivity ? "This logbook reference already exists for your placement. Check the recorded activity before entering it again." : "This submission reference was already used. Open the logbook to check its status." };
     }
 
     revalidatePath(`/${data.tenantSlug}/student/logbook`);
@@ -158,7 +219,7 @@ export async function createPracticeEventAction(data: {
       success: true,
       event,
       scopeWarning: null,
-      message: `Practice Event logged (${(totalMinutes / 60).toFixed(1)} hrs). Submitted for Field Supervisor verification.`,
+      message: aswActivity ? "Activity saved. Submit the week when its entries are ready." : `Practice Event logged (${(netMinutes / 60).toFixed(1)} hrs). Submitted for Field Supervisor verification.`,
     };
   } catch (error: any) {
     if (error instanceof AuthenticationError || error instanceof AuthorizationError) {
@@ -166,6 +227,39 @@ export async function createPracticeEventAction(data: {
     }
     console.error("Failed to create practice event:", error);
     return { success: false, error: error.message };
+  }
+}
+
+export async function submitAswWeekAction(tenantSlug: string, allocationId: string, week: string, eventIds: string[]) {
+  try {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(week) || !eventIds.length || new Set(eventIds).size !== eventIds.length) throw new Error("Select a week with saved ASW entries.");
+    const start = new Date(week);
+    if (!Number.isFinite(start.getTime()) || aswWeekStart(start) !== week) throw new Error("Invalid week start.");
+    const end = new Date(start);
+    end.setUTCDate(end.getUTCDate() + 7);
+    const authorization = await requireTenantRole(tenantSlug, ["STUDENT"]);
+    await db.$transaction(async tx => {
+      const allocation = await tx.placementAllocation.findFirst({
+        where: { id: allocationId, status: "ACTIVE", studentPersonId: authorization.actor.id,
+          cycle: { status: "ACTIVE", tenant: { slug: tenantSlug } } },
+        select: { studentPersonId: true, fieldSupervisorId: true, cycle: { select: { tenantId: true, eGuideConfig: true } } },
+      });
+      if (!allocation?.fieldSupervisorId || !isAswCycle(allocation.cycle.eGuideConfig)) throw new Error("An active ASW placement with an assigned supervisor is required.");
+      const where = { allocationId, id: { in: eventIds }, eventDate: { gte: start, lt: end }, aswActivity: { not: Prisma.DbNull } } satisfies Prisma.PracticeEventWhereInput;
+      const count = await tx.practiceEvent.count({ where });
+      if (count !== eventIds.length) throw new Error("Refresh the logbook before submitting this week.");
+      const updated = await tx.practiceEvent.updateMany({ where: { ...where, aswSubmittedAt: null, verificationStatus: "PENDING" }, data: { aswSubmittedAt: new Date() } });
+      if (updated.count) await tx.auditLog.create({ data: { tenantId: allocation.cycle.tenantId, actorPersonId: allocation.studentPersonId,
+        actionType: "ASW_WEEK_SUBMITTED", resourceType: "PlacementAllocation", resourceId: allocationId, afterState: { week, entryCount: updated.count },
+      } });
+    });
+    revalidatePath(`/${tenantSlug}/student/logbook`);
+    revalidatePath(`/${tenantSlug}/field/verifications`);
+    revalidatePath(`/${tenantSlug}/field`);
+    revalidatePath(`/${tenantSlug}/admin/logbook`);
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : "Unable to submit the week." };
   }
 }
 
@@ -183,6 +277,7 @@ export async function verifyPracticeEventAction(data: {
     const where = {
       id: data.eventId,
       verificationStatus: VerificationStatus.PENDING,
+      ...publishedEvent,
       allocation: { AND: [
         { cycle: { tenant: { slug: data.tenantSlug }, status: { in: ["ACTIVE", "ASSESSMENT"] } } },
         authorization ? fieldSupervisorScope(authorization.actor.id, authorization.tenant.id) : {},
@@ -194,12 +289,16 @@ export async function verifyPracticeEventAction(data: {
         id: true,
         verificationStatus: true,
         supervisorNotes: true,
+        aswActivity: true,
         allocation: { select: { fieldSupervisorId: true, cycle: { select: { tenantId: true } } } },
       },
     });
     if (!existingEvent) {
       return { success: false, error: "Practice event not found for this institution." };
     }
+    if (existingEvent.aswActivity && !authorization) return { success: false, error: "Sign in to the RSU workspace to verify ASW entries." };
+    if (existingEvent.aswActivity && !data.supervisorNotes?.trim()) return { success: false, error: "Record what you observed, reviewed or discussed, and any correction needed." };
+    if (existingEvent.aswActivity && sanitizeTextForPII(data.supervisorNotes ?? "").redactedCount) return { success: false, error: "Remove personal contact and identification details from the feedback." };
     const actorPersonId = authorization?.actor.id ?? existingEvent.allocation.fieldSupervisorId;
     const event = await db.$transaction(async (tx) => {
       const updated = await tx.practiceEvent.updateMany({

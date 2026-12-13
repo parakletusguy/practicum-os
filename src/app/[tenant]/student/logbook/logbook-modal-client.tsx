@@ -7,12 +7,17 @@ import { PracticeScopeLevel } from "@prisma/client";
 import { evaluateScopeGuard } from "@/modules/scope-guard/policy";
 import { getQueuedOfflineEvents, removeOfflineEvent, saveOfflineEvent, type OfflinePracticeEvent } from "@/lib/offline-sync";
 import { sanitizeTextForPII } from "@/modules/needs-matching/types";
+import { aswCompetencies, aswParticipationLabels, type AswActivity } from "@/modules/practicum-core/asw";
+
+const emptyAswActivity: AswActivity = { practiceType: "FIELDWORK", participation: "O", breakMinutes: 0, reference: "", nextAction: "" };
 
 interface LogbookModalClientProps {
   tenantSlug: string;
   allocationId: string;
   queueScope: string;
   canSubmit: boolean;
+  asw?: boolean;
+  correction?: Pick<Parameters<typeof createPracticeEventAction>[0], "eventDate" | "startTime" | "endTime" | "category" | "activityTitle" | "activityDescription" | "criticalReflection" | "competenciesTagged" | "scopeLevel"> & { id: string; asw: AswActivity };
 }
 
 export function LogbookModalClient({
@@ -20,6 +25,8 @@ export function LogbookModalClient({
   allocationId,
   queueScope,
   canSubmit,
+  asw = false,
+  correction,
 }: LogbookModalClientProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -40,18 +47,20 @@ export function LogbookModalClient({
     size: number;
   } | null>(null);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     eventDate: new Date().toISOString().split("T")[0],
     startTime: "09:00",
     endTime: "16:00",
     category: "DIRECT_CLIENT",
-    clientRef: "CASE-2026-CFW-095",
+    clientRef: asw ? "" : "CASE-2026-CFW-095",
     activityTitle: "",
     activityDescription: "",
     criticalReflection: "",
-    competenciesTagged: ["Ethical & Professional Conduct"],
+    competenciesTagged: asw ? [] as string[] : ["Ethical & Professional Conduct"],
     scopeLevel: "CO_PRACTICE" as PracticeScopeLevel,
-  });
+    asw: emptyAswActivity,
+    ...correction,
+  }));
 
   const syncQueue = useCallback(async (includeRejected = false) => {
     if (syncing.current) return;
@@ -74,11 +83,12 @@ export function LogbookModalClient({
   }, [queueScope, canSubmit]);
 
   useEffect(() => {
+    if (correction) return;
     void syncQueue();
     const onReconnect = () => { void syncQueue(); };
     window.addEventListener("online", onReconnect);
     return () => window.removeEventListener("online", onReconnect);
-  }, [syncQueue]);
+  }, [syncQueue, correction]);
 
   const availableCompetencies = [
     "Ethical & Professional Conduct",
@@ -165,14 +175,20 @@ export function LogbookModalClient({
         allocationId,
         ...formData,
         submissionId,
+        asw: asw ? formData.asw : undefined,
+        correctionId: correction?.id,
         evidenceUrl: uploadedEvidence?.storagePath,
       };
       const saveForReconnect = async () => {
+        if (correction) {
+          setError("Reconnect to save the correction.");
+          return;
+        }
         if (uploadedEvidence) {
           setError("Reconnect to submit an attachment. Text entries can be saved offline.");
           return;
         }
-        if (sanitizeTextForPII([formData.activityTitle, formData.activityDescription, formData.criticalReflection].join(" ")).redactedCount) {
+        if (sanitizeTextForPII([formData.activityTitle, formData.activityDescription, formData.criticalReflection, asw ? formData.asw.nextAction : ""].join(" ")).redactedCount) {
           setError("Remove personal contact or identification details before saving offline.");
           return;
         }
@@ -214,11 +230,17 @@ export function LogbookModalClient({
   return (
     <>
       {canSubmit && <button
-        onClick={() => { setEditing(null); setIsOpen(true); }}
+        onClick={() => {
+          setEditing(null);
+          setError(null);
+          setScopeNotice(null);
+          if (asw && !correction) setFormData(previous => ({ ...previous, asw: emptyAswActivity, activityTitle: "", activityDescription: "", criticalReflection: "", competenciesTagged: [] }));
+          setIsOpen(true);
+        }}
         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors shadow-sm cursor-pointer"
       >
         <Plus className="w-4 h-4" />
-        Log Activity & Hours
+        {correction ? "Correct entry" : "Log Activity & Hours"}
       </button>}
 
       {(queue.length > 0 || queueMessage) && (
@@ -234,6 +256,7 @@ export function LogbookModalClient({
                 setFormData({
                   ...payload,
                   clientRef: payload.clientRef || "",
+                  asw: payload.asw || emptyAswActivity,
                 });
                 setIsOpen(true);
               }}>Edit entry</button>}
@@ -370,8 +393,31 @@ export function LogbookModalClient({
                 </div>
               </div>
 
-              {/* Client Ref (Privacy Safeguard) */}
-              <div>
+              {asw ? <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3 text-sm">
+                <legend className="font-semibold">ASW learning record</legend>
+                <p className="text-slate-600">Use de-identified learning notes. Keep case identifiers, incident details, photos and referral forms in the host agency’s records.</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-1">Practice type
+                    <select className="rounded border p-2" value={formData.asw.practiceType} onChange={e => setFormData({ ...formData, asw: { ...formData.asw, practiceType: e.target.value as AswActivity["practiceType"] } })}>
+                      <option value="FIELDWORK">Fieldwork</option><option value="SIMULATION">Simulation</option>
+                    </select>
+                  </label>
+                  <label className="grid gap-1">Participation
+                    <select className="rounded border p-2" value={formData.asw.participation} onChange={e => setFormData({ ...formData, asw: { ...formData.asw, participation: e.target.value as AswActivity["participation"] } })}>
+                      {Object.entries(aswParticipationLabels).map(([code, label]) => <option key={code} value={code}>{code} · {label}</option>)}
+                    </select>
+                  </label>
+                  <label className="grid gap-1">Breaks or excluded minutes
+                    <input type="number" min="0" max="1439" required className="rounded border p-2" value={formData.asw.breakMinutes} onChange={e => setFormData({ ...formData, asw: { ...formData.asw, breakMinutes: Number(e.target.value) } })} />
+                  </label>
+                  <label className="grid gap-1">Logbook evidence reference
+                    <input required readOnly={!!correction} placeholder="W03-E2" className="rounded border p-2" value={formData.asw.reference} onChange={e => setFormData({ ...formData, asw: { ...formData.asw, reference: e.target.value.toUpperCase() } })} />
+                  </label>
+                </div>
+                <label className="grid gap-1">Next action
+                  <textarea required maxLength={1000} className="rounded border p-2" value={formData.asw.nextAction} onChange={e => setFormData({ ...formData, asw: { ...formData.asw, nextAction: e.target.value } })} />
+                </label>
+              </fieldset> : <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Confidential Case Reference *
@@ -389,6 +435,8 @@ export function LogbookModalClient({
                   className="w-full text-xs sm:text-sm font-mono px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
+
+              }
 
               {/* Description */}
               <div>
@@ -426,8 +474,9 @@ export function LogbookModalClient({
                   Skills & Competencies Practiced
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto p-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
-                  {availableCompetencies.map((comp) => {
+                  {(asw ? aswCompetencies.map(item => item.code) : availableCompetencies).map((comp) => {
                     const isSelected = formData.competenciesTagged.includes(comp);
+                    const label = asw ? `${comp} · ${aswCompetencies.find(item => item.code === comp)?.title}` : comp;
                     return (
                       <button
                         type="button"
@@ -439,7 +488,7 @@ export function LogbookModalClient({
                             : "text-slate-600 hover:bg-slate-200/70"
                         }`}
                       >
-                        {isSelected ? `✓ ${comp}` : `+ ${comp}`}
+                        {isSelected ? label : `+ ${label}`}
                       </button>
                     );
                   })}
@@ -447,7 +496,7 @@ export function LogbookModalClient({
               </div>
 
               {/* Document Attachment */}
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2">
+              {!asw && <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                     <UploadCloud className="w-4 h-4 text-emerald-600" />
@@ -515,6 +564,8 @@ export function LogbookModalClient({
                   </div>
                 )}
               </div>
+
+              }
 
               <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button

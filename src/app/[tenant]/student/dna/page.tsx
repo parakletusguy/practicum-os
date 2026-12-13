@@ -1,6 +1,7 @@
 import { requirePortalAccess } from "@/lib/portal-access";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { aswCompetencies, isAswCycle } from "@/modules/practicum-core/asw";
 import { formatDate, formatMinutesToHours } from "@/lib/utils";
 import { 
   Layers, 
@@ -51,6 +52,23 @@ export default async function StudentDnaPage(props: StudentDnaPageProps) {
 
   const allocation = student?.cohortEnrollments[0]?.allocation;
   const verifiedEvents = allocation?.practiceEvents || [];
+
+  if (isAswCycle(student?.cohortEnrollments[0]?.cycle.eGuideConfig)) {
+    return <section className="mx-auto max-w-5xl space-y-4">
+      <h1 className="text-2xl font-bold">ASW competency evidence</h1>
+      <p className="text-sm text-slate-600">Activities verified by your field supervisor. Midpoint and final reviews record your competency ratings.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {aswCompetencies.map(({ code, title }) => {
+          const events = verifiedEvents.filter(event => event.competenciesTagged.includes(code));
+          return <div key={code} className="rounded border bg-white p-4">
+            <h2 className="font-semibold">{code} · {title}</h2>
+            <p className="text-sm text-slate-600">{events.length} verified {events.length === 1 ? "activity" : "activities"}</p>
+          </div>;
+        })}
+      </div>
+      <Link className="text-sm text-emerald-800 underline" href={`/${tenantSlug}/student/logbook`}>View logbook entries</Link>
+    </section>;
+  }
 
   const EPAS_DOMAINS = [
     { code: "EPAS-1", name: "Ethical & Professional Behavior", target: 40 },

@@ -1,6 +1,7 @@
 import { requirePortalAccess } from "@/lib/portal-access";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { eligibleVerifiedMinutes } from "@/modules/practicum-core/asw";
 import { formatDate, formatMinutesToHours } from "@/lib/utils";
 import { 
   Clock, 
@@ -58,12 +59,10 @@ export default async function StudentDashboard(props: StudentDashboardProps) {
   const allocation = enrollment?.allocation;
   const events = allocation?.practiceEvents || [];
 
-  const verifiedMinutes = events
-    .filter((e) => e.verificationStatus === "VERIFIED")
-    .reduce((sum, e) => sum + e.verifiedMinutes, 0);
+  const verifiedMinutes = eligibleVerifiedMinutes(events, cycle?.eGuideConfig);
 
   const pendingMinutes = events
-    .filter((e) => e.verificationStatus === "PENDING")
+    .filter((e) => e.verificationStatus === "PENDING" && (!e.aswActivity || e.aswSubmittedAt))
     .reduce((sum, e) => sum + e.verifiedMinutes, 0);
 
   const totalRequiredHours = cycle?.requiredHours || 400;

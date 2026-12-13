@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { fieldSupervisorScope } from "@/lib/record-access";
 import { learningContractVersion } from "./contract-version";
+import { countsTowardsRequiredHours, isAswCycle } from "@/modules/practicum-core/asw";
 
 export const contractAmendmentAction = "LEARNING_CONTRACT_AMENDED";
 
@@ -30,7 +31,7 @@ export async function getLearningContract(
       id: true, status: true, studentPersonId: true, fieldSupervisorId: true, academicSupervisorId: true,
       hostOrgId: true, hostOrg: { select: { name: true } }, postedAt: true, startedAt: true, updatedAt: true,
       studentPerson: { select: { firstName: true, lastName: true } },
-      cycle: { select: { name: true, requiredHours: true, status: true } },
+      cycle: { select: { name: true, requiredHours: true, status: true, eGuideConfig: true } },
     },
   });
   if (!allocation) return null;
@@ -41,6 +42,13 @@ export async function getLearningContract(
     "The student must follow ScopeGuard limits. The field supervisor must provide the required level of supervision and raise any safety concerns with faculty.",
     `The student must record actual practice hours toward the ${allocation.cycle.requiredHours}-hour requirement. The field supervisor verifies hours and the faculty supervisor oversees academic progress.`,
   ];
+  if (isAswCycle(allocation.cycle.eGuideConfig)) {
+    terms.push(
+      "Before service-user contact, the trainee and field supervisor review authorised duties, supervision cover, attendance arrangements and verified safeguarding, emergency and alternate reporting contacts.",
+      "At induction, agree learning goals, evidence and review dates for the ASW competencies. Use the learning agreement in the companion logbook to record those details.",
+      `The trainee submits the ASW logbook weekly. Approved simulation ${countsTowardsRequiredHours(allocation.cycle.eGuideConfig, "SIMULATION") ? "counts" : "does not count"} toward this cycle’s required hours.`,
+    );
+  }
   const revisions = await client.auditLog.findMany({
     where: { tenantId, resourceType: "PlacementAllocation", resourceId: allocation.id, actionType: contractAmendmentAction },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],

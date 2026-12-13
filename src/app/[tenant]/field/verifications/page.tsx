@@ -1,3 +1,5 @@
+import type { AswActivity } from "@/modules/practicum-core/asw";
+import { publishedEvent } from "@/modules/logbook/published-events";
 import { fieldSupervisorScope } from "@/lib/record-access";
 import { requirePortalAccess } from "@/lib/portal-access";
 import { prisma } from "@/lib/db";
@@ -23,6 +25,7 @@ export default async function FieldVerificationsPage(
             include: { person: true },
           },
           practiceEvents: {
+            where: publishedEvent,
             orderBy: { eventDate: "desc" },
           },
         },
@@ -35,6 +38,8 @@ export default async function FieldVerificationsPage(
   const flattenedEvents = allocations.flatMap((alloc) =>
     alloc.practiceEvents.map((event) => ({
       id: event.id,
+      allocationId: alloc.id,
+      aswActivity: event.aswActivity as AswActivity | null,
       eventDate: event.eventDate,
       startTime: event.startTime,
       endTime: event.endTime,

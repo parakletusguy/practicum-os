@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { PrintButton } from "@/components/ui/print-button";
+import { eligibleVerifiedMinutes } from "@/modules/practicum-core/asw";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -64,7 +65,7 @@ export default async function StudentOfficialTranscriptPage(
     categoryMinutes[e.category] = (categoryMinutes[e.category] || 0) + e.verifiedMinutes;
   });
 
-  const totalVerifiedMinutes = events.reduce((s, e) => s + e.verifiedMinutes, 0);
+  const totalVerifiedMinutes = eligibleVerifiedMinutes(events, cycle.eGuideConfig);
   const totalVerifiedHours = (totalVerifiedMinutes / 60).toFixed(1);
 
   // Competency tally

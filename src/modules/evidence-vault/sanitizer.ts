@@ -9,9 +9,12 @@ export function generateEventChecksum(payload: {
   activityTitle: string;
   activityDescription: string;
   criticalReflection: string;
+  activityDetails?: unknown[];
 }): string {
   const content = `${payload.allocationId}|${payload.eventDate}|${payload.startTime}|${payload.endTime}|${payload.verifiedMinutes}|${payload.activityTitle}|${payload.activityDescription}|${payload.criticalReflection}`;
-  return crypto.createHash("sha256").update(content).digest("hex");
+  const checksum = crypto.createHash("sha256").update(content);
+  if (payload.activityDetails) checksum.update(JSON.stringify(payload.activityDetails));
+  return checksum.digest("hex");
 }
 
 export function validateClientDeidentification(clientRef: string): {

@@ -1,6 +1,7 @@
 import { requirePortalAccess } from "@/lib/portal-access";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { eligibleVerifiedMinutes } from "@/modules/practicum-core/asw";
 import { formatDate, formatMinutesToHours } from "@/lib/utils";
 import { 
   Award, 
@@ -73,7 +74,7 @@ export default async function StudentPassportPage(props: StudentPassportPageProp
   const allocation = enrollment?.allocation;
   const verifiedEvents = allocation?.practiceEvents || [];
 
-  const totalVerifiedMinutes = verifiedEvents.reduce((sum, e) => sum + e.verifiedMinutes, 0);
+  const totalVerifiedMinutes = eligibleVerifiedMinutes(verifiedEvents, cycle?.eGuideConfig);
   const totalVerifiedHours = (totalVerifiedMinutes / 60).toFixed(1);
 
   const passportId = `P-PASSPORT-${student?.id.slice(0, 8).toUpperCase()}-2026`;

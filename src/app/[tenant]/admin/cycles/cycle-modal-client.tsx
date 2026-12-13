@@ -15,6 +15,7 @@ export function CycleModalClient({ tenantSlug, programmes }: CycleModalClientPro
   const dialog = useRef<HTMLDialogElement>(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [asw, setAsw] = useState(false);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,9 +35,12 @@ export function CycleModalClient({ tenantSlug, programmes }: CycleModalClientPro
           startDate: String(fields.get("startDate") ?? ""),
           endDate: String(fields.get("endDate") ?? ""),
           welcomeMessage: String(fields.get("welcomeMessage") ?? "").trim(),
+          asw: fields.get("edition") === "asw",
+          countSimulationHours: fields.get("simulationHours") === "on",
         });
         if (result.success) {
           form.reset();
+          setAsw(false);
           dialog.current?.close();
         } else {
           setError(result.error || "Couldn’t create the cycle. Check the details and try again.");
@@ -71,6 +75,15 @@ export function CycleModalClient({ tenantSlug, programmes }: CycleModalClientPro
         <form onSubmit={submit} aria-busy={pending} className="mt-4 space-y-4">
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
           <fieldset disabled={pending} className="space-y-4">
+            {tenantSlug === "rsu" && <div className="space-y-2">
+              <label className="block text-sm font-medium">Practicum edition
+                <select name="edition" value={asw ? "asw" : "standard"} onChange={(event) => setAsw(event.target.value === "asw")} className={formControlStyle}>
+                  <option value="standard">Standard</option>
+                  <option value="asw">Rivers State ASW · December 2026 partner review</option>
+                </select>
+              </label>
+              {asw && <label className="flex items-center gap-2 text-sm"><input name="simulationHours" type="checkbox" /> Count simulation toward required hours under approved cohort rules</label>}
+            </div>}
             <label className="block text-sm font-medium">Cycle name
               <input name="name" type="text" required placeholder="e.g. Social Work Field Practicum" className={formControlStyle} />
             </label>

@@ -1,3 +1,4 @@
+import { publishedEvent } from "@/modules/logbook/published-events";
 import { fieldSupervisorScope } from "@/lib/record-access";
 import { requirePortalAccess } from "@/lib/portal-access";
 import Link from "next/link";
@@ -40,6 +41,7 @@ export default async function FieldTraineeDetailPage(
           academicSupervisor: true,
           fieldSupervisor: true,
           practiceEvents: {
+            where: publishedEvent,
             orderBy: { eventDate: "desc" },
           },
           supervisionVisits: {

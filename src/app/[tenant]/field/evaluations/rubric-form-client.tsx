@@ -1,5 +1,7 @@
 "use client";
 
+import { aswCompetencies, aswRatingLabels, readAswRubric, type AswRating } from "@/modules/practicum-core/asw";
+
 import { useState } from "react";
 import {
   Award,
@@ -73,12 +75,14 @@ const CSWE_COMPETENCIES = [
 interface TraineeOption {
   allocationId: string;
   cycleId: string;
+  asw?: boolean;
   studentName: string;
   matricNumber: string;
   agencyName: string;
   existingAssessments: {
     stage: string;
     totalScore: number;
+    incomplete?: boolean;
     submittedAt: string | Date;
   }[];
 }
@@ -110,11 +114,14 @@ export function RubricFormClient({
     "EPAS-9": 4,
   });
   const [qualitativeRemarks, setQualitativeRemarks] = useState<string>("");
+  const [aswRatings, setAswRatings] = useState<Record<string, { rating: AswRating | ""; note: string }>>({});
   const [recommendations, setRecommendations] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const selectedTrainee = trainees.find((t) => t.allocationId === selectedAllocId);
+  const asw = selectedTrainee?.asw;
+  const aswPayload = { kind: "ASW_RUBRIC", ratings: aswRatings };
 
   // Compute calculated percentage score: sum of 9 items (max 9 * 5 = 45) scaled to 100%
   const totalRaw = Object.values(scores).reduce((a, b) => a + b, 0);
@@ -136,8 +143,8 @@ export function RubricFormClient({
     formData.append("evaluatorPersonId", evaluatorPersonId);
     formData.append("evaluatorType", evaluatorType);
     formData.append("stage", stage);
-    formData.append("rubricPayload", JSON.stringify(scores));
-    formData.append("totalScore", calculatedPercentage.toString());
+    formData.append("rubricPayload", JSON.stringify(asw ? aswPayload : scores));
+    formData.append("totalScore", String(asw ? readAswRubric(aswPayload)?.score ?? 0 : calculatedPercentage));
     formData.append("maxScore", "100");
     formData.append("qualitativeRemarks", qualitativeRemarks);
     formData.append("recommendations", recommendations);
@@ -148,7 +155,7 @@ export function RubricFormClient({
     if (res.success) {
       setToastMessage({
         type: "success",
-        text: `Evaluation successfully saved. Final score: ${calculatedPercentage}%.`,
+        text: asw ? "ASW review saved." : `Evaluation successfully saved. Final score: ${calculatedPercentage}%.`,
       });
       setTimeout(() => {
         setToastMessage(null);
@@ -170,7 +177,7 @@ export function RubricFormClient({
           </label>
           <select
             value={selectedAllocId}
-            onChange={(e) => setSelectedAllocId(e.target.value)}
+            onChange={(e) => { setSelectedAllocId(e.target.value); setAswRatings({}); setQualitativeRemarks(""); setRecommendations(""); }}
             className="w-full md:w-96 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
           >
             {trainees.map((t) => (
@@ -229,8 +236,25 @@ export function RubricFormClient({
 
       {/* Main Rubric Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Rubric Matrix */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-6">
+        {asw ? <section className="space-y-4 rounded-2xl border bg-white p-6">
+          <h3 className="text-lg font-bold">ASW competency review</h3>
+          <p className="text-sm text-slate-600">Use de-identified evidence or an activity reference. For Not observed, record the planned observation or simulation.</p>
+          {aswCompetencies.map(({ code, title }) => {
+            const entry = aswRatings[code] ?? { rating: "", note: "" };
+            return <fieldset key={code} className="grid gap-3 rounded border p-3 sm:grid-cols-2">
+              <legend className="font-semibold">{code} · {title}</legend>
+              <label className="grid gap-1 text-sm">Rating
+                <select className="rounded border p-2" required value={entry.rating} onChange={event => setAswRatings({ ...aswRatings, [code]: { ...entry, rating: event.target.value as AswRating } })}>
+                  <option value="">Select a rating</option>
+                  {Object.entries(aswRatingLabels).map(([key, label]) => <option key={key} value={key}>{key === "NO" ? label : `${key} · ${label}`}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-sm">{entry.rating === "NO" ? "Observation plan" : "Evidence and feedback"}
+                <textarea className="rounded border p-2" required maxLength={1000} value={entry.note} onChange={event => setAswRatings({ ...aswRatings, [code]: { ...entry, note: event.target.value } })} />
+              </label>
+            </fieldset>;
+          })}
+        </section> : <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
             <div>
               <h3 className="text-lg font-bold text-slate-900">
@@ -291,6 +315,8 @@ export function RubricFormClient({
             })}
           </div>
         </div>
+
+        }
 
         {/* Qualitative Remarks & Recommendations */}
         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-4">

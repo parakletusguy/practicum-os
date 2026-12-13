@@ -44,7 +44,7 @@ export default async function CohortGradingPage(
     const alloc = student.allocation;
     const grade = student.grade;
 
-    const scores = getAssessmentScores(alloc, cycle.requiredHours);
+    const scores = getAssessmentScores(alloc, cycle.requiredHours, cycle.eGuideConfig);
     const result = calculateWeightedGrade(scores, formula);
     const currentGrade = grade?.isApproved || result.complete && grade?.compositeScore === result.compositeScore && grade.letterGrade === result.letterGrade
       && grade.fieldEvalScore === scores.fieldEval && grade.academicEvalScore === scores.academicEval
